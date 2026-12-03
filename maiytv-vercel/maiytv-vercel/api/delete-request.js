@@ -1,6 +1,3 @@
-import { getDatabase } from '../server/db.js';
-import { registrationHandler } from '../server/site.js';
+import { registrationPageResponse } from '../server/site.js';
 
-export default {
-  fetch: registrationHandler(true, (sql, values) => getDatabase().query(sql, values)),
-};
+export default { fetch: request => registrationPageResponse(request, true) };

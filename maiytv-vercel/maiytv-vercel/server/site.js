@@ -36,101 +36,16 @@ async function fetchLatest(channel) {
 let cachedUpdates;
 let cacheExpires = 0;
 
-function normalizeChannel(value) {
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || !['www.youtube.com', 'youtube.com', 'm.youtube.com'].includes(url.hostname) ||
-        url.username || url.password || url.port) return null;
-    const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
-    const length = parts[0]?.startsWith('@') ? 1 : 2;
-    if (parts.length < length || parts.length > length + 1 ||
-        (parts.length > length && !['featured', 'videos', 'shorts', 'streams', 'playlists', 'community', 'about'].includes(parts[length]))) return null;
-    const path = parts.slice(0, length);
-    if (length === 1 ? !/^@[\p{L}\p{N}_.\p{M}-]{1,100}$/u.test(path[0])
-      : !(['channel', 'c', 'user'].includes(path[0]) && /^[\p{L}\p{N}_.\p{M}-]{1,100}$/u.test(path[1]))) return null;
-    if (path[0] === 'channel' && !/^UC[\w-]{22}$/.test(path[1])) return null;
-    const origin = 'https://www.youtube.com/';
-    return {
-      url: origin + path.map(part => encodeURIComponent(part).replace(/^%40/, '@')).join('/'),
-      key: path[0] === 'channel' ? path.join('/') : path.join('/').normalize('NFC').toLowerCase(),
-    };
-  } catch {
-    return null;
-  }
-}
-
-function registrationResponse(message = '', status = 200) {
-  return new Response(registrationPage.replace('<!-- STATUS -->',
-    message ? '<p class="status" role="status">' + message + '</p>' : ''), {
-    status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
-  });
-}
-
-async function submitRegistration(request, query, deletion) {
-  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') {
-    return registrationResponse('마이TV 등록게시판에서 신청해주세요.', 403);
-  }
-  if (!request.headers.get('Content-Type')?.startsWith('application/x-www-form-urlencoded') ||
-      Number(request.headers.get('Content-Length')) > 8192) {
-    return registrationResponse('신청 양식을 확인해주세요.', 400);
-  }
-  const body = await request.text();
-  if (body.length > 8192) return registrationResponse('신청 내용이 너무 깁니다.', 413);
-  const fields = new URLSearchParams(body);
-  const name = fields.get('name')?.trim();
-  const address = fields.get('url')?.trim();
-  const channel = address && address.length <= 400 && normalizeChannel(address);
-  if (!name || name.length > 80 || /[\x00-\x1f\x7f]/.test(name) || !channel) {
-    return registrationResponse('채널명과 올바른 유튜브 채널 주소를 입력해주세요.', 400);
+export function registrationPageResponse(request, deletion = false) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
   if (deletion) {
-    const email = fields.get('email')?.trim().toLowerCase();
-    const reason = fields.get('reason')?.trim() || '';
-    const phone = fields.get('phone')?.trim() || '';
-    if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || reason.length > 400) {
-      return registrationResponse('회신 이메일을 확인해주세요. 삭제 사유는 400자까지 적을 수 있습니다.', 400);
-    }
-    if (phone && (!/^\+?[\d() -]{6,32}$/.test(phone) || phone.replace(/\D/g, '').length < 6)) {
-      return registrationResponse('확인용 전화번호를 다시 확인해주세요.', 400);
-    }
-    try {
-      const result = await query(
-        'INSERT INTO channel_removal_requests (name, channel_url, channel_key, reply_email, reason, reply_phone) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT(channel_key, reply_email) DO NOTHING',
-        [name, channel.url, channel.key, email, reason, phone]
-      );
-      return result.rowCount
-        ? registrationResponse('삭제 요청을 접수했습니다. 운영자가 확인한 뒤 반영합니다.', 201)
-        : registrationResponse('이미 같은 채널의 삭제 요청이 접수되어 있습니다.', 409);
-    } catch {
-      return registrationResponse('지금은 요청을 저장하지 못했습니다. 잠시 뒤 다시 시도해주세요.', 503);
-    }
+    return new Response(null, { status: 302, headers: { Location: '/register#delete-request' } });
   }
-  if (channels.some(({ url }) => normalizeChannel(url)?.key === channel.key)) {
-    return registrationResponse('이미 마이TV에 등록된 채널입니다.', 409);
-  }
-  try {
-    const result = await query(
-      'INSERT INTO channel_requests (name, channel_url, channel_key) VALUES ($1, $2, $3) ON CONFLICT(channel_key) DO NOTHING',
-      [name, channel.url, channel.key]
-    );
-    return result.rowCount
-      ? registrationResponse('신청을 접수했습니다. 운영자가 확인한 뒤 등록합니다.', 201)
-      : registrationResponse('이미 같은 채널의 신청이 접수되어 있습니다.', 409);
-  } catch {
-    return registrationResponse('지금은 신청을 저장하지 못했습니다. 잠시 뒤 다시 시도해주세요.', 503);
-  }
-}
-
-export function registrationHandler(deletion, query) {
-  return request => {
-    if (request.method === 'GET') {
-      if (!deletion) return registrationResponse();
-      return new Response(null, { status: 302, headers: { Location: '/register#delete-request' } });
-    }
-    if (request.method === 'POST') return submitRegistration(request, query, deletion);
-    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, POST' } });
-  };
+  return new Response(request.method === 'HEAD' ? null : registrationPage, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  });
 }
 
 export async function latestVideos(request) {

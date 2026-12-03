@@ -1,11 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
-const registrationPage = readFileSync(join(process.cwd(), 'register.html'), 'utf8');
-const stationMarkup = html.split('  const stations = [')[1].split('  ].filter(Boolean);')[0];
-const channels = [...stationMarkup.matchAll(/channelUrl: '(https:\/\/www\.youtube\.com\/[^']+)'/g)]
-  .map(([, url]) => ({ url }));
+import { channels, registrationPage } from './content.js';
 
 function latestFromVideosTab(html) {
   const json = html.match(/var ytInitialData\s*=\s*([\s\S]*?);\s*<\/script>/)?.[1];

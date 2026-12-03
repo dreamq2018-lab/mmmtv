@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>등록게시판 | 마을 이야기 TV</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f0f4ff; color: #172654; font: 1rem/1.55 system-ui, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+main { max-width: 550px; margin: 0 auto; padding: 28px 16px; }
+h1 { margin: 10px 0 4px; }
+a { color: #244ebd; }
+section { margin-top: 20px; padding: clamp(16px, 4vw, 28px); background: #fff; border: 1px solid #c5d5f1; border-radius: 14px; }
+label { display: block; font-weight: 700; margin-top: 14px; }
+input, textarea { width: 100%; margin-top: 5px; padding: 10px; font: inherit; border: 1px solid #8da5cf; border-radius: 7px; color: inherit; }
+button { margin-top: 18px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 7px; background: #244ebd; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.status { padding: 10px 12px; border-radius: 7px; background: #e5edff; font-weight: 650; }
+:focus-visible { outline: 2px solid #244ebd; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/">마이TV 홈</a>
+  <h1>등록게시판</h1>
+  <p>마을공동체 미디어와 공동체라디오의 유튜브 채널을 신청해주세요. 운영자가 확인한 뒤 등록합니다.</p>
+  <p><a href="#delete-request">채널 삭제 요청</a></p>
+  <!-- STATUS -->
+  <section aria-label="채널 등록 신청">
+    <form method="post" action="/register">
+      <label for="name">채널명</label>
+      <input id="name" name="name" required maxlength="80">
+      <label for="url">유튜브 채널 주소</label>
+      <input id="url" name="url" type="url" placeholder="https://www.youtube.com/@채널이름" required maxlength="400">
+      <button type="submit">등록 신청</button>
+    </form>
+  </section>
+  <section id="delete-request" aria-labelledby="delete-title">
+    <h2 id="delete-title">채널 삭제 요청</h2>
+    <p>운영자가 채널 담당자의 요청인지 확인한 뒤 마이TV에서 채널을 내립니다. 연락처는 삭제 요청을 확인하는 데 사용하며, 요청 내용은 운영자만 확인합니다.</p>
+    <form method="post" action="/register/delete">
+      <label for="delete-name">채널명</label>
+      <input id="delete-name" name="name" required maxlength="80">
+      <label for="delete-url">유튜브 채널 주소</label>
+      <input id="delete-url" name="url" type="url" placeholder="https://www.youtube.com/@채널이름" required maxlength="400">
+      <label for="reply-email">회신받을 이메일</label>
+      <input id="reply-email" name="email" type="email" autocomplete="email" required maxlength="254">
+      <label for="reply-phone">확인용 전화번호 (선택)</label>
+      <input id="reply-phone" name="phone" type="tel" autocomplete="tel" maxlength="32">
+      <label for="delete-reason">삭제 사유 (선택)</label>
+      <textarea id="delete-reason" name="reason" rows="3" maxlength="400"></textarea>
+      <button type="submit">삭제 요청 보내기</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

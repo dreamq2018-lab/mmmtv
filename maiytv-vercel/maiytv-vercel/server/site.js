@@ -1,8 +1,8 @@
 import { channels, registrationPage } from './content.js';
 
-function latestFromVideosTab(html) {
+function videosFromVideosTab(html) {
   const json = html.match(/var ytInitialData\s*=\s*([\s\S]*?);\s*<\/script>/)?.[1];
-  if (!json) return null;
+  if (!json) return [];
   const data = JSON.parse(json);
   const tabs = data.contents?.twoColumnBrowseResultsRenderer?.tabs;
   const tab = tabs?.find(({ tabRenderer }) =>
@@ -10,6 +10,7 @@ function latestFromVideosTab(html) {
     tabRenderer.endpoint?.commandMetadata?.webCommandMetadata?.url?.endsWith('/videos')
   )?.tabRenderer;
   const items = tab?.content?.richGridRenderer?.contents ?? [];
+  const videos = new Map();
   for (const item of items) {
     const content = item.richItemRenderer?.content;
     const lockup = content?.lockupViewModel;
@@ -17,9 +18,12 @@ function latestFromVideosTab(html) {
     const videoId = lockup?.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' ? lockup.contentId : renderer?.videoId;
     const title = lockup?.metadata?.lockupMetadataViewModel?.title?.content ??
       renderer?.title?.runs?.map(run => run.text).join('') ?? renderer?.title?.simpleText;
-    if (videoId && /^[\w-]{11}$/.test(videoId) && title) return { videoId, title };
+    if (videoId && /^[\w-]{11}$/.test(videoId) && title && !videos.has(videoId)) {
+      videos.set(videoId, { videoId, title });
+    }
+    if (videos.size === 9) break;
   }
-  return null;
+  return [...videos.values()];
 }
 
 async function fetchLatest(channel) {
@@ -30,7 +34,8 @@ async function fetchLatest(channel) {
   url.hash = '';
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) return null;
-  return latestFromVideosTab(await response.text());
+  const [latest, ...previous] = videosFromVideosTab(await response.text());
+  return latest ? { ...latest, previous } : null;
 }
 
 let cachedUpdates;

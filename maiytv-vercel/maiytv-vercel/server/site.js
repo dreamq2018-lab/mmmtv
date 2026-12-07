@@ -34,10 +34,13 @@ async function fetchLatest(channel) {
   url.hash = '';
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) return null;
-  const videos = videosFromVideosTab(await response.text());
+  const isJangheung = decodeURIComponent(parts[0] || '') === '@장흥마을이야기';
+  const videos = videosFromVideosTab(await response.text()).filter(({ videoId }) =>
+    !isJangheung || videoId !== 'IKjdzKzBNsk'
+  );
   // This channel has recently published videos that are restricted in embeds.
   // Check its upload candidates before advertising one on the monitor wall.
-  if (decodeURIComponent(parts[0] || '') === '@장흥마을이야기') {
+  if (isJangheung) {
     const checks = await Promise.allSettled(videos.map(async ({ videoId }) => {
       const endpoint = new URL('https://www.youtube.com/oembed');
       endpoint.searchParams.set('url', 'https://www.youtube.com/watch?v=' + videoId);

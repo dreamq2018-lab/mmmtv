@@ -534,6 +534,12 @@
   body.embed-mode .title-heading { font-size: 20px; }
   body.embed-mode .title-sub { font-size: 12.5px; }
 
+  @media (min-width: 460px) {
+    body.embed-mode .insight-strip,
+    body.embed-mode .tray-wrap { max-width: none; }
+    body.embed-mode .tray-status { font-size: 12px; }
+  }
+
   /* Modals */
   .modal-backdrop {
     position: fixed;
@@ -1944,7 +1950,15 @@
     const w = window.innerWidth;
     const h = window.innerHeight;
     if (IS_EMBED) {
-      const hPad = w < 460 ? 28 : 40;
+      if (w >= 460) {
+        const controlsHeight = dom.hudHeader.offsetHeight + dom.gameFooter.offsetHeight
+          + dom.insightStrip.offsetHeight;
+        // Reserve the frame padding, layer lift and the main area's vertical spacing.
+        const maxW = Math.floor((w - 38) / def.cols);
+        const maxH = Math.floor((h - controlsHeight - 22 - def.maxLayer * 4 - 18) / def.rows);
+        return Math.max(36, Math.min(120, maxW, maxH));
+      }
+      const hPad = 28;
       const vRes = h < 620 ? 245 : 285;
       const availW = Math.max(240, w - hPad);
       const availH = Math.max(190, h - vRes);
@@ -2112,6 +2126,7 @@
         const hasTwo = Boolean(meta.shortLines);
         const isLongSingle = !hasTwo && meta.label.length >= 4;
         const fontPx = hasTwo ? (isSm ? 8.5 : 7) : isLongSingle ? (isSm ? 9.5 : 7.5) : (isSm ? 10.5 : 8.5);
+        const labelSize = IS_EMBED && window.innerWidth >= 460 ? (hasTwo ? 10 : 12) : fontPx;
         const iconPct = hasTwo ? '45%' : '52%';
         const labelHtml = meta.shortLines
           ? `<span>${escapeHtml(meta.shortLines[0])}</span><span>${escapeHtml(meta.shortLines[1])}</span>`
@@ -2129,7 +2144,7 @@
             <div class="tray-tile-inner" style="${innerStyle}">
               ${!item.matching ? '<span class="tile-facet" aria-hidden="true"></span>' : ''}
               <span class="tile-icon" style="width:${iconPct};height:${iconPct};">${TILE_SVG[item.symbol]}</span>
-              <span class="tray-tile-label" style="font-size:${fontPx}px;color:${meta.labelColor};">${labelHtml}</span>
+              <span class="tray-tile-label" style="font-size:${labelSize}px;color:${meta.labelColor};">${labelHtml}</span>
             </div>
           </div>
         `;

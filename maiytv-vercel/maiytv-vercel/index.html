@@ -652,6 +652,8 @@
       name: '장흥군 마을이야기',
       channelUrl: 'https://www.youtube.com/@%EC%9E%A5%ED%9D%A5%EB%A7%88%EC%9D%84%EC%9D%B4%EC%95%BC%EA%B8%B0',
       videoId: '_YaAugF81nw', title: '장흥사람이야기_문영희원장',
+      autoLatest: false,
+      rememberPlayableVideo: true,
       thumbnail: 'https://img.youtube.com/vi/_YaAugF81nw/hqdefault.jpg'
     },
     {
@@ -870,6 +872,25 @@
     station.channelUrl,
     { videoId: station.videoId, title: station.title, startSeconds: station.startSeconds },
   ]));
+  const playableVideoKey = 'mmmtv-jangheung-playable-v1';
+
+  function applyStationVideo(station, video) {
+    station.videoId = video.videoId;
+    station.title = video.title;
+    station.startSeconds = video.startSeconds || 0;
+    station.thumbnail = 'https://img.youtube.com/vi/' + video.videoId + '/hqdefault.jpg';
+  }
+
+  for (const station of stations.filter(station => station.rememberPlayableVideo)) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(playableVideoKey));
+      if (saved && /^[\w-]{11}$/.test(saved.videoId) &&
+          saved.videoId !== 'IKjdzKzBNsk' && typeof saved.title === 'string') {
+        applyStationVideo(station, saved);
+      }
+    } catch {}
+  }
+
   let latestVideosRequest = Promise.resolve();
   let activeStation = null;
   const replacedVideoIds = new Map();
@@ -936,7 +957,8 @@
 
     const previous = previousByChannel.get(request.channelUrl) || [];
     const original = configuredVideos.get(request.channelUrl);
-    const next = [...previous, original].find(video => video && !attempts.has(video.videoId));
+    const next = [...previous, original].find(video => video && !attempts.has(video.videoId) &&
+      (!activeStation.rememberPlayableVideo || video.videoId !== 'IKjdzKzBNsk'));
     if (!next) {
       youtube.href = youtubeWatchUrl(request);
       playbackHint.textContent = '사이트에서 재생할 수 있는 이전 방송을 찾지 못했습니다. 위의 ‘유튜브에서 보기’를 눌러주세요.';
@@ -957,10 +979,10 @@
     const previous = fallbackVideo;
     fallbackVideo = null;
     replacedVideoIds.set(activeStation, requestedVideo.videoId);
-    activeStation.videoId = previous.videoId;
-    activeStation.title = previous.title;
-    activeStation.startSeconds = previous.startSeconds || 0;
-    activeStation.thumbnail = 'https://img.youtube.com/vi/' + previous.videoId + '/hqdefault.jpg';
+    applyStationVideo(activeStation, previous);
+    if (activeStation.rememberPlayableVideo) {
+      try { localStorage.setItem(playableVideoKey, JSON.stringify(previous)); } catch {}
+    }
     renderDirectory();
     renderWall(currentPage);
   }
@@ -1232,9 +1254,10 @@
         if (!station) continue;
         const latest = updates[station.channelUrl];
         if (!latest || !/^[\w-]{11}$/.test(latest.videoId)) continue;
-        previousByChannel.set(station.channelUrl, Array.isArray(latest.previous)
+        const previous = Array.isArray(latest.previous)
           ? latest.previous.filter(video => video && /^[\w-]{11}$/.test(video.videoId) && typeof video.title === 'string')
-          : []);
+          : [];
+        previousByChannel.set(station.channelUrl, station.rememberPlayableVideo ? [latest, ...previous] : previous);
         if (station.autoLatest === false || latest.videoId === replacedVideoIds.get(station)) continue;
         if (latest.videoId === station.videoId && latest.title === station.title) continue;
         if (latest.videoId !== station.videoId) {

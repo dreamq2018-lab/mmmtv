@@ -510,7 +510,7 @@
       grid-template-columns: minmax(0, 55fr) minmax(360px, 45fr);
     }
     #viewer:not(:fullscreen):not(.viewport-player) .player-game-frame {
-      height: clamp(500px, calc(100dvh - 130px), 950px);
+      height: clamp(500px, calc(100dvh - 174px), 950px);
     }
   }
 </style>
@@ -796,7 +796,10 @@
   viewerChannels.addEventListener('click', () => {
     const open = !viewer.classList.contains('channels-open');
     setViewerChannels(open);
-    if (open) (index.children.length ? index : document.querySelector('#channel-stage')).scrollIntoView({ block: 'start' });
+    const target = open
+      ? (index.children.length ? index : document.querySelector('#channel-stage'))
+      : viewer;
+    target.scrollIntoView({ block: 'start' });
   });
   let selectedButton;
 

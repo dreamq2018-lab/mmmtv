@@ -289,6 +289,20 @@
     isolation: isolate;
     background: linear-gradient(145deg, #345d62, #141c26);
   }
+  .monitor-title-preview {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    place-items: center;
+    padding: 8px 20px 30px;
+    background: linear-gradient(140deg, #18453d, #112923);
+    color: #fff8e9;
+    font-size: clamp(.7rem, 1.45vw, 1.3rem);
+    font-weight: 800;
+    text-align: center;
+    word-break: keep-all;
+  }
   .screen img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
   .play {
     display: grid;
@@ -652,7 +666,7 @@
       name: '장흥군 마을이야기',
       channelUrl: 'https://www.youtube.com/@%EC%9E%A5%ED%9D%A5%EB%A7%88%EC%9D%84%EC%9D%B4%EC%95%BC%EA%B8%B0',
       videoId: 'IKjdzKzBNsk', title: '장흥군 마을이야기_회진면 대리마을',
-      thumbnail: 'https://img.youtube.com/vi/IKjdzKzBNsk/hqdefault.jpg'
+      titlePreview: { videoId: 'IKjdzKzBNsk', text: '회진면 대리마을' }
     },
     {
       name: '봉사리 송암마을 특공대TV',
@@ -1049,7 +1063,12 @@
       button.innerHTML = '<span class="screen"><img alt="" width="640" height="360"><span class="play" aria-hidden="true">▶</span></span><span class="caption"><span class="team"></span></span>';
       const thumbnail = button.querySelector('img');
       thumbnail.loading = 'lazy';
-      if (station.videoId || station.thumbnail) {
+      if (station.titlePreview?.videoId === station.videoId) {
+        const preview = document.createElement('span');
+        preview.className = 'monitor-title-preview';
+        preview.textContent = station.titlePreview.text;
+        thumbnail.replaceWith(preview);
+      } else if (station.videoId || station.thumbnail) {
         const fallback = 'https://i.ytimg.com/vi/' + station.videoId + '/hqdefault.jpg';
         thumbnail.addEventListener('error', () => {
           if (station.videoId && thumbnail.src !== fallback) thumbnail.src = fallback;

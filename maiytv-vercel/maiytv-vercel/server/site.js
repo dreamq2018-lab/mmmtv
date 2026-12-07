@@ -34,29 +34,7 @@ async function fetchLatest(channel) {
   url.hash = '';
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!response.ok) return null;
-  const isJangheung = decodeURIComponent(parts[0] || '') === '@장흥마을이야기';
-  const videos = videosFromVideosTab(await response.text()).filter(({ videoId }) =>
-    !isJangheung || videoId !== 'IKjdzKzBNsk'
-  );
-  // This channel has recently published videos that are restricted in embeds.
-  // Check its upload candidates before advertising one on the monitor wall.
-  if (isJangheung) {
-    const checks = await Promise.allSettled(videos.map(async ({ videoId }) => {
-      const endpoint = new URL('https://www.youtube.com/oembed');
-      endpoint.searchParams.set('url', 'https://www.youtube.com/watch?v=' + videoId);
-      endpoint.searchParams.set('format', 'json');
-      const result = await fetch(endpoint, { signal: AbortSignal.timeout(4000) });
-      if (!result.ok) return false;
-      const metadata = await result.json();
-      return metadata.type === 'video' && typeof metadata.html === 'string';
-    }));
-    const firstPlayable = checks.findIndex(check => check.status === 'fulfilled' && check.value);
-    if (firstPlayable >= 0) {
-      const [latest, ...previous] = videos.slice(firstPlayable);
-      return { ...latest, previous };
-    }
-  }
-  const [latest, ...previous] = videos;
+  const [latest, ...previous] = videosFromVideosTab(await response.text());
   return latest ? { ...latest, previous } : null;
 }
 

@@ -481,6 +481,7 @@
   #viewer.viewport-player .player-split {
     grid-template-columns: 1fr;
   }
+  #viewer.game-hidden #player iframe { width: min(100%, calc(76dvh * 16 / 9)); }
   #viewer.game-hidden .player-game-col,
   #viewer:fullscreen .player-game-col,
   #viewer.viewport-player .player-game-col {
@@ -552,7 +553,7 @@
       <div class="player-header">
         <h2 id="video-title"></h2>
         <div class="actions">
-          <button class="action" id="toggle-side-game" type="button" aria-pressed="true">게임 숨기기</button>
+          <button class="action" id="toggle-side-game" type="button" aria-expanded="true" aria-controls="viewer-game-panel">게임 안 하기</button>
           <a class="action" id="youtube" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
           <button class="action" id="fullscreen" type="button" aria-pressed="false">전체화면</button>
           <button class="action" id="viewer-channels" type="button" aria-expanded="false" aria-controls="tv-index channel-stage">다른 채널 보기</button>
@@ -840,8 +841,8 @@
     viewer.classList.toggle('game-hidden', !sideGameVisible);
     if (toggleSideGame) {
       toggleSideGame.hidden = expanded;
-      toggleSideGame.setAttribute('aria-pressed', String(sideGameVisible));
-      toggleSideGame.textContent = sideGameVisible ? '게임 숨기기' : '함께 게임하기';
+      toggleSideGame.setAttribute('aria-expanded', String(sideGameVisible));
+      toggleSideGame.textContent = sideGameVisible ? '게임 안 하기' : '함께 게임하기';
     }
     if (viewerGameFrame && sideGameVisible && !expanded && !viewer.hidden) {
       const curSrc = viewerGameFrame.getAttribute('src');

@@ -225,6 +225,8 @@
     border-bottom: 5px solid #BFB6A2;
     background: #FCFBF7;
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38);
+    border-right-width: 3px;
+    border-bottom-width: var(--tile-depth, 6px);
     transition: box-shadow 150ms;
   }
   .board-tile.open:hover .tile-shell {
@@ -255,7 +257,7 @@
     justify-content: center;
     gap: 2px;
     width: 88%;
-    height: 84%;
+    height: 88%;
     border-radius: 8px;
     border: 1px solid transparent;
     padding: 0 2px;
@@ -269,7 +271,7 @@
     top: 1px;
     height: 38%;
     border-radius: 6px 6px 2px 2px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 72%);
   }
   .tile-icon {
     position: relative;
@@ -1267,6 +1269,7 @@
 
   const MAX_STAGE = 4;
   const MAX_TRAY_SLOTS = 7;
+  const TILE_LAYER_LIFT = 7;
   const STORAGE_BEST_SCORE = 'moatile_best_score_v1';
   const STORAGE_CLEARED_STAGES = 'moatile_cleared_stages_v1';
   const STORAGE_DISCOVERED = 'moatile_community_discovered_v2';
@@ -1605,8 +1608,9 @@
   function getStageBoosters(stage) {
     const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
     if (safeStage === 1) return { undo: 5, autoMatch: 3, shuffle: 3 };
-    if (safeStage === 2) return { undo: 4, autoMatch: 3, shuffle: 3 };
-    return { undo: 3, autoMatch: 2, shuffle: 2 };
+    if (safeStage === 2) return { undo: 4, autoMatch: 2, shuffle: 2 };
+    if (safeStage === 3) return { undo: 2, autoMatch: 1, shuffle: 2 };
+    return { undo: 1, autoMatch: 1, shuffle: 1 };
   }
 
   function getStageDefinition(stage) {
@@ -1625,8 +1629,8 @@
       const positions = [...gridRect(0, 7, 0, 5, 0), ...gridRect(0.5, 6, 0.5, 4, 1), ...gridRect(1.5, 4, 1, 3, 2), ...gridRect(2.5, 2, 1.5, 2, 3)];
       return { stage: 3, name, subtitle: '숙련 · 15종 전체 랜덤 · 75타일', totalTiles: positions.length, cols: 7, rows: 5, maxLayer: 3, positions };
     }
-    const positions = [...gridRect(0, 7, 0, 6, 0), ...gridRect(0.5, 6, 1, 4, 1), ...gridRect(1, 5, 1.5, 3, 2), ...gridRect(2, 3, 2, 2, 3), { x: 2, y: 2.5, layer: 4 }, { x: 3, y: 2.5, layer: 4 }, { x: 4, y: 2.5, layer: 4 }];
-    return { stage: 4, name, subtitle: '최종 미션 · 15종 전체 랜덤 · 90타일', totalTiles: positions.length, cols: 7, rows: 6, maxLayer: 4, positions };
+    const positions = [...gridRect(0, 7, 0, 6, 0), ...gridRect(0.5, 6, 1, 4, 1), ...gridRect(1, 5, 1.5, 3, 2), ...gridRect(2, 3, 2, 2, 3), { x: 2, y: 2.5, layer: 4 }, { x: 3, y: 2.5, layer: 4 }, { x: 3.5, y: 2.5, layer: 5 }];
+    return { stage: 4, name, subtitle: '최고 난도 · 6층 · 90타일', totalTiles: positions.length, cols: 7, rows: 6, maxLayer: 5, positions };
   }
 
   function shuffleArray(items) {
@@ -1658,24 +1662,27 @@
     const orderedTriplets = shuffleArray(tripletSymbols);
     const sortedPositions = [...def.positions].sort((a, b) => a.layer - b.layer || a.y - b.y || a.x - b.x);
 
-    let remaining = sortedPositions.map((pos, idx) => ({ ...pos, idx }));
+    const remaining = sortedPositions.map((pos, idx) => ({ ...pos, idx }));
     const assignedSymbols = new Array(sortedPositions.length);
+    const batchSize = Math.min(safeStage, 3);
 
-    for (const sym of orderedTriplets) {
-      const open = remaining.filter((p) => !isTileBlocked(p, remaining));
-      let pool = open.length >= 3 ? open : [...remaining].sort((a, b) => b.layer - a.layer);
-
-      if (safeStage === 1 && open.length >= 6) {
-        const sortedOpen = [...open].sort((a, b) => b.layer - a.layer);
-        pool = sortedOpen.slice(0, Math.min(sortedOpen.length, 12));
+    // Lay out a playable removal order. Interleave matches as difficulty rises,
+    // with at most six tiles waiting in the seven-slot tray before a match.
+    for (let start = 0; start < orderedTriplets.length; start += batchSize) {
+      const batch = orderedTriplets.slice(start, start + batchSize);
+      for (let pass = 0; pass < 3; pass++) {
+        for (const symbol of batch) {
+          const open = remaining.filter((pos) => !isTileBlocked(pos, remaining));
+          // The final stage draws from the upper layers first, making more
+          // matches depend on uncovering tiles in the right order.
+          const pool = safeStage === 4 ? open.slice(-3)
+            : safeStage === 1 ? open.slice(-12)
+            : open;
+          const pos = pool[Math.floor(Math.random() * pool.length)];
+          assignedSymbols[pos.idx] = symbol;
+          remaining.splice(remaining.indexOf(pos), 1);
+        }
       }
-
-      const picked = shuffleArray(pool).slice(0, 3);
-      for (const pos of picked) {
-        assignedSymbols[pos.idx] = sym;
-      }
-      const pickedSet = new Set(picked.map((p) => p.idx));
-      remaining = remaining.filter((p) => !pickedSet.has(p.idx));
     }
 
     return sortedPositions.map((pos, idx) => ({
@@ -1955,7 +1962,7 @@
           + dom.insightStrip.offsetHeight;
         // Reserve the frame padding, layer lift and the main area's vertical spacing.
         const maxW = Math.floor((w - 38) / def.cols);
-        const maxH = Math.floor((h - controlsHeight - 22 - def.maxLayer * 4 - 18) / def.rows);
+        const maxH = Math.floor((h - controlsHeight - 22 - def.maxLayer * TILE_LAYER_LIFT - 18) / def.rows);
         return Math.max(36, Math.min(120, maxW, maxH));
       }
       const hPad = 28;
@@ -1970,7 +1977,7 @@
       const controlsHeight = dom.hudHeader.offsetHeight + dom.gameFooter.offsetHeight
         + dom.insightStrip.offsetHeight;
       // Reserve the frame padding, layer lift and the main area's vertical spacing.
-      const boardHeight = h - controlsHeight - 36 - def.maxLayer * 4 - 16;
+      const boardHeight = h - controlsHeight - 36 - def.maxLayer * TILE_LAYER_LIFT - 16;
       const maxW = Math.floor((w - 96) / def.cols);
       const maxH = Math.floor(boardHeight / def.rows);
       return Math.max(44, Math.min(120, maxW, maxH));
@@ -2028,7 +2035,7 @@
     const tileSizePx = computeTileSize(def);
     const boardWidthPx = def.cols * tileSizePx;
     const boardHeightPx = def.rows * tileSizePx;
-    const topLayerLift = def.maxLayer * 4;
+    const topLayerLift = def.maxLayer * TILE_LAYER_LIFT;
     const framePad = IS_EMBED ? 22 : 36;
 
     dom.boardFrame.style.width = `${boardWidthPx + framePad}px`;
@@ -2042,7 +2049,7 @@
       const blocked = isTileBlocked(tile, state.boardTiles);
       const highlighted = state.highlightedUids.has(tile.uid);
       const meta = TILE_META_MAP[tile.symbol];
-      const layerLiftPx = tile.layer * 4;
+      const layerLiftPx = tile.layer * TILE_LAYER_LIFT;
       const left = tile.x * tileSizePx;
       const top = tile.y * tileSizePx - layerLiftPx;
       const hasTwoLines = Boolean(meta.shortLines);
@@ -2059,6 +2066,7 @@
       btn.className = `board-tile ${blocked ? 'blocked' : 'open'}${highlighted ? ' highlighted' : ''}`;
       btn.setAttribute('aria-label', `${meta.label} (${meta.categoryName})${blocked ? ' — 가려짐' : ''}`);
       btn.setAttribute('aria-disabled', String(blocked));
+      btn.style.setProperty('--tile-depth', `${Math.round(tileSizePx * 0.11)}px`);
       btn.style.left = `${left}px`;
       btn.style.top = `${top}px`;
       btn.style.width = `${tileSizePx - 3}px`;

@@ -747,6 +747,7 @@
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
     transition: background-color .15s;
   }
+  .modal-card button:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary:hover { background: #FCD34D; }
   .btn-emerald {
     width: 100%;
@@ -1270,6 +1271,11 @@
   const MAX_STAGE = 4;
   const MAX_TRAY_SLOTS = 7;
   const TILE_LAYER_LIFT = 7;
+  const COUPON_STAGE = 3;
+  const COUPON_LIMIT = 5;
+  const COUPON_RECHARGE_MS = 3 * 60 * 60 * 1000;
+  const STORAGE_COUPONS = 'moatile_failure_coupons_v1';
+
   const STORAGE_BEST_SCORE = 'moatile_best_score_v1';
   const STORAGE_CLEARED_STAGES = 'moatile_cleared_stages_v1';
   const STORAGE_DISCOVERED = 'moatile_community_discovered_v2';
@@ -1714,7 +1720,7 @@
       const order = safeStage === 4
         ? [0, 1, 2, 0, 1, 2, 0, 3, 1, 4, 2, 5, 3, 4, 5, 3, 4, 5]
         : [...batch.keys(), ...batch.keys(), ...batch.keys()];
-      const initiallyOpen = safeStage === 4
+      const initiallyOpen = safeStage >= 3
         ? new Set(remaining.filter((pos) => !isTileBlocked(pos, remaining)))
         : null;
       const placements = new Array(batch.length).fill(0);
@@ -1726,7 +1732,7 @@
         const newlyOpen = initiallyOpen && placements[index] === 2
           ? open.filter((pos) => !initiallyOpen.has(pos))
           : [];
-        const pool = newlyOpen.length ? newlyOpen.slice(-3)
+        const pool = newlyOpen.length ? (safeStage === 4 ? newlyOpen.slice(-3) : newlyOpen)
           : safeStage === 4 ? open.slice(-3)
           : safeStage === 1 ? open.slice(-12)
           : open;
@@ -1965,8 +1971,57 @@
     renderGameModal();
   }
 
+  let couponFallback = { remaining: COUPON_LIMIT, rechargeAt: 0 };
+
+  function readCoupons(now = Date.now()) {
+    let coupons = couponFallback;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_COUPONS));
+      if (saved && Number.isInteger(saved.remaining) &&
+          saved.remaining >= 0 && saved.remaining <= COUPON_LIMIT &&
+          (saved.remaining > 0 || Number.isFinite(saved.rechargeAt))) coupons = saved;
+    } catch {}
+    return coupons.remaining === 0 && now >= coupons.rechargeAt
+      ? { remaining: COUPON_LIMIT, rechargeAt: 0 }
+      : coupons;
+  }
+
+  function spendFailureCoupon(stage) {
+    if (stage < COUPON_STAGE) return;
+    const now = Date.now();
+    const coupons = readCoupons(now);
+    if (coupons.remaining === 0) return;
+    const remaining = coupons.remaining - 1;
+    couponFallback = { remaining, rechargeAt: remaining === 0 ? now + COUPON_RECHARGE_MS : 0 };
+    try { localStorage.setItem(STORAGE_COUPONS, JSON.stringify(couponFallback)); } catch {}
+  }
+
+  function couponNotice(stage, buttonId) {
+    return stage >= COUPON_STAGE
+      ? `<p class="title-progress tabular-nums" data-coupon-button="${buttonId}"></p>`
+      : '';
+  }
+
+  function syncCouponNotice() {
+    const notice = dom.modalCard.querySelector('[data-coupon-button]');
+    if (!notice) return;
+    const { remaining, rechargeAt } = readCoupons();
+    const seconds = Math.max(0, Math.ceil((rechargeAt - Date.now()) / 1000));
+    const countdown = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map((part) => String(part).padStart(2, '0')).join(':');
+    notice.textContent = remaining > 0
+      ? `3·4단계 공용 게임 쿠폰 ${remaining}/${COUPON_LIMIT} · 실패할 때만 1개 사용`
+      : `게임 쿠폰 0/${COUPON_LIMIT} · ${countdown} 뒤 5개 충전`;
+    const button = dom.modalCard.querySelector('#' + notice.dataset.couponButton);
+    if (button) button.disabled = remaining === 0;
+  }
+
   function loadStage(targetStage, resetScore) {
     const safeTarget = Math.min(Math.max(1, targetStage), MAX_STAGE);
+    if (safeTarget >= COUPON_STAGE && readCoupons().remaining === 0) {
+      syncCouponNotice();
+      return;
+    }
     const boosters = STAGE_BOOSTERS;
     clearAllTimers();
     state.isResolving = false;
@@ -2334,6 +2389,7 @@
             }).join('')}
           </div>
         </div>
+        ${couponNotice(state.selectedStartStage, 'modal-start-btn')}
         <div class="title-cta-row">
           <button type="button" id="modal-open-glossary" class="btn-secondary">도감 (${discoveredCount}/15)</button>
           <button type="button" id="modal-open-hof" class="btn-secondary">명예의 전당</button>
@@ -2344,6 +2400,7 @@
         </div>
       `;
 
+      syncCouponNotice();
       dom.modalCard.querySelectorAll('[data-start-stage]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.selectedStartStage = Number(btn.getAttribute('data-start-stage'));
@@ -2393,7 +2450,7 @@
           <div><div class="stat-label">최대 콤보</div><div class="stat-val" style="color:#6EE7B7;">${state.maxCombo}연속</div></div>
           <div><div class="stat-label">소요 시간</div><div class="stat-val">${formatDuration(state.elapsedSeconds)}</div></div>
         </div>
-        ${isFinal ? renderHofBoxHtml() : ''}
+        ${isFinal ? renderHofBoxHtml() : couponNotice(state.stage + 1, 'modal-next-btn')}
         <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
           ${!isFinal && nextDef
             ? `<button type="button" id="modal-next-btn" class="btn-emerald">${state.stage + 1}단계(${escapeHtml(nextDef.name)}) 도전하기</button>`
@@ -2403,6 +2460,7 @@
         </div>
       `;
       bindHofBoxEvents();
+      syncCouponNotice();
       dom.modalCard.querySelector('#modal-next-btn').addEventListener('click', () => {
         if (isFinal) loadStage(1, true);
         else loadStage(state.stage + 1, false);
@@ -2426,11 +2484,13 @@
         <div><div class="stat-label lose">도달 스테이지</div><div class="stat-val">${state.stage}단계 · ${escapeHtml(curDef.name)}</div></div>
       </div>
       <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+        ${couponNotice(state.stage, 'modal-retry-btn')}
         <button type="button" id="modal-retry-btn" class="btn-primary">다시 도전하기</button>
         <button type="button" id="modal-open-hof-gameover" class="btn-secondary">명예의 전당 보기 (${state.hallOfFame.length})</button>
         <button type="button" id="modal-title-btn" class="btn-ghost">메인 화면으로</button>
       </div>
     `;
+    syncCouponNotice();
     dom.modalCard.querySelector('#modal-retry-btn').addEventListener('click', () => loadStage(state.stage, false));
     dom.modalCard.querySelector('#modal-open-hof-gameover').addEventListener('click', openHallOfFame);
     dom.modalCard.querySelector('#modal-title-btn').addEventListener('click', () => { state.gameState = 'TITLE_MENU'; renderGameModal(); });
@@ -2636,6 +2696,7 @@
       state.tray = nextTray;
       state.history.push(tile);
       if (nextTray.length >= MAX_TRAY_SLOTS) {
+        spendFailureCoupon(state.stage);
         state.isResolving = true;
         state.trayShake = true;
         soundFX.playLose();
@@ -2801,7 +2862,11 @@
     }
   });
 
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_COUPONS) syncCouponNotice();
+  });
   setInterval(() => {
+    if (state.gameState !== 'PLAYING') syncCouponNotice();
     if (state.gameState === 'PLAYING' && !state.glossaryOpen && !state.hallOfFameOpen) {
       state.elapsedSeconds++;
     }

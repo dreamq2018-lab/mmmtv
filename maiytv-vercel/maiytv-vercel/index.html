@@ -872,7 +872,9 @@
   ]));
   let latestVideosRequest = Promise.resolve();
   let activeStation = null;
+  const replacedVideoIds = new Map();
   let requestedVideo = null;
+  let fallbackVideo = null;
   let triedVideos = new Set();
   let youtubePlayer = null;
   let youtubeApiPromise;
@@ -915,6 +917,7 @@
   function setActiveStation(station) {
     activeStation = station;
     requestedVideo = { ...station };
+    fallbackVideo = null;
     triedVideos = new Set([requestedVideo.videoId]);
     playbackHint.textContent = defaultPlaybackHint;
     updateVideoInfo(requestedVideo);
@@ -940,12 +943,26 @@
       return;
     }
 
+    fallbackVideo = next;
     attempts.add(next.videoId);
     iframe.dataset.requestedVideo = next.videoId;
     updateVideoInfo({ ...request, ...next, startSeconds: next.startSeconds || 0 });
     iframe.title = next.title;
     playbackHint.textContent = '재생이 제한된 영상 대신 같은 채널의 이전 방송을 엽니다. 재생이 멈춰 있으면 ▶를 누르세요.';
     event.target.loadVideoById({ videoId: next.videoId, startSeconds: next.startSeconds || 0 });
+  }
+
+  function updateFallbackThumbnail(iframe) {
+    if (!fallbackVideo || fallbackVideo.videoId !== iframe.dataset.requestedVideo) return;
+    const previous = fallbackVideo;
+    fallbackVideo = null;
+    replacedVideoIds.set(activeStation, requestedVideo.videoId);
+    activeStation.videoId = previous.videoId;
+    activeStation.title = previous.title;
+    activeStation.startSeconds = previous.startSeconds || 0;
+    activeStation.thumbnail = 'https://img.youtube.com/vi/' + previous.videoId + '/hqdefault.jpg';
+    renderDirectory();
+    renderWall(currentPage);
   }
 
   function openVideo(station, button) {
@@ -972,7 +989,12 @@
         events: {
           onError(event) { void tryEarlierVideo(event, iframe); },
           onStateChange(event) {
-            if (event.target !== youtubePlayer || viewer.hidden || event.data !== YT.PlayerState.ENDED) return;
+            if (event.target !== youtubePlayer || viewer.hidden) return;
+            if (event.data === YT.PlayerState.PLAYING) {
+              updateFallbackThumbnail(iframe);
+              return;
+            }
+            if (event.data !== YT.PlayerState.ENDED) return;
             const next = nextVideoStation(activeStation);
             if (!next) return;
             setActiveStation(next);
@@ -1213,7 +1235,7 @@
         previousByChannel.set(station.channelUrl, Array.isArray(latest.previous)
           ? latest.previous.filter(video => video && /^[\w-]{11}$/.test(video.videoId) && typeof video.title === 'string')
           : []);
-        if (station.autoLatest === false) continue;
+        if (station.autoLatest === false || latest.videoId === replacedVideoIds.get(station)) continue;
         if (latest.videoId === station.videoId && latest.title === station.title) continue;
         if (latest.videoId !== station.videoId) {
           station.videoId = latest.videoId;

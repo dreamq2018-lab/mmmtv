@@ -435,6 +435,8 @@
     background: #1B1011;
   }
   .tray-tile {
+    padding: 0;
+    cursor: pointer;
     width: 100%;
     height: 100%;
     display: flex;
@@ -480,6 +482,15 @@
     white-space: nowrap;
   }
   .tray-tile-label span { display: block; }
+  .tray-tile:focus-visible { outline: 2px solid #FCD34D; outline-offset: 2px; }
+  .tray-phrase {
+    margin: 6px 4px 0;
+    min-height: 2.7em;
+    color: #EAF2EE;
+    font-size: clamp(12px, 1.5vw, 15px);
+    line-height: 1.35;
+    text-align: center;
+  }
 
   .booster-row {
     margin: 12px auto 0;
@@ -1192,6 +1203,7 @@
       <div id="tray-rack" class="tray-rack">
         <div id="tray-grid" class="tray-grid"></div>
       </div>
+      <p id="tray-phrase" class="tray-phrase" aria-live="polite" hidden></p>
     </div>
 
     <div class="booster-row">
@@ -1858,6 +1870,7 @@
     trayStatusMsg: document.getElementById('tray-status-msg'),
     trayRack: document.getElementById('tray-rack'),
     trayGrid: document.getElementById('tray-grid'),
+    trayPhrase: document.getElementById('tray-phrase'),
     btnUndo: document.getElementById('btn-undo'),
     btnAuto: document.getElementById('btn-auto'),
     btnShuffle: document.getElementById('btn-shuffle'),
@@ -2219,6 +2232,10 @@
     dom.boardStage.replaceChildren(frag);
   }
 
+  function trayPhraseText(meta) {
+    return `${meta.label} · ${meta.matchMessage}`;
+  }
+
   function renderTray() {
     const isDanger = state.tray.length >= MAX_TRAY_SLOTS - 1 && !state.tray.some((t) => t.matching);
     dom.trayCount.textContent = `보관함 ${state.tray.length} / ${MAX_TRAY_SLOTS}칸`;
@@ -2254,18 +2271,24 @@
           : `background:${meta.jewelInner};border-color:${meta.jewelBorder};`;
 
         slot.innerHTML = `
-          <div class="tray-tile${item.matching ? ' matching' : ''}" style="${outerStyle}" title="${escapeHtml(meta.label)} — ${escapeHtml(meta.matchMessage)}">
-            <div class="tray-tile-inner" style="${innerStyle}">
+          <button type="button" class="tray-tile${item.matching ? ' matching' : ''}" style="${outerStyle}" title="${escapeHtml(meta.label)} — ${escapeHtml(meta.matchMessage)}">
+            <span class="tray-tile-inner" style="${innerStyle}">
               ${!item.matching ? '<span class="tile-facet" aria-hidden="true"></span>' : ''}
               <span class="tile-icon" style="width:${iconPct};height:${iconPct};">${TILE_SVG[item.symbol]}</span>
               <span class="tray-tile-label" style="font-size:${labelSize};color:${meta.labelColor};">${labelHtml}</span>
-            </div>
-          </div>
+            </span>
+          </button>
         `;
+        slot.firstElementChild.addEventListener('click', () => {
+          dom.trayPhrase.textContent = trayPhraseText(meta);
+        });
       }
       frag.appendChild(slot);
     }
     dom.trayGrid.replaceChildren(frag);
+    const latest = state.tray[state.tray.length - 1];
+    dom.trayPhrase.hidden = !latest;
+    dom.trayPhrase.textContent = latest ? trayPhraseText(TILE_META_MAP[latest.symbol]) : '';
   }
 
   function renderBoosters() {
@@ -2851,6 +2874,7 @@
   window.addEventListener('keydown', (e) => {
     if (state.hallOfFameOpen) { if (e.key === 'Escape') closeHallOfFame(); return; }
     if (state.glossaryOpen) { if (e.key === 'Escape') closeGlossary(); return; }
+    if (e.key === ' ' && e.target instanceof Element && e.target.closest('.tray-tile')) return;
     if (e.key === 'Escape' || e.key === ' ') {
       if (state.gameState === 'PLAYING') { e.preventDefault(); state.gameState = 'PAUSED'; renderGameModal(); }
       else if (state.gameState === 'PAUSED') { e.preventDefault(); state.gameState = 'PLAYING'; renderGameModal(); }

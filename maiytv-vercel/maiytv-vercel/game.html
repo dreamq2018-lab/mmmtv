@@ -1705,24 +1705,35 @@
 
     const remaining = sortedPositions.map((pos, idx) => ({ ...pos, idx }));
     const assignedSymbols = new Array(sortedPositions.length);
-    const batchSize = Math.min(safeStage, 3);
+    const batchSize = safeStage === 4 ? 6 : Math.min(safeStage, 3);
 
-    // Lay out a playable removal order. Interleave matches as difficulty rises,
-    // with at most six tiles waiting in the seven-slot tray before a match.
     for (let start = 0; start < orderedTriplets.length; start += batchSize) {
       const batch = orderedTriplets.slice(start, start + batchSize);
-      for (let pass = 0; pass < 3; pass++) {
-        for (const symbol of batch) {
-          const open = remaining.filter((pos) => !isTileBlocked(pos, remaining));
-          // The final stage draws from the upper layers first, making more
-          // matches depend on uncovering tiles in the right order.
-          const pool = safeStage === 4 ? open.slice(-3)
-            : safeStage === 1 ? open.slice(-12)
-            : open;
-          const pos = pool[Math.floor(Math.random() * pool.length)];
-          assignedSymbols[pos.idx] = symbol;
-          remaining.splice(remaining.indexOf(pos), 1);
-        }
+      // On stage 4, introduce the next three matches before the previous
+      // three have all finished. A planned route still fits the seven-slot tray.
+      const order = safeStage === 4
+        ? [0, 1, 2, 0, 1, 2, 0, 3, 1, 4, 2, 5, 3, 4, 5, 3, 4, 5]
+        : [...batch.keys(), ...batch.keys(), ...batch.keys()];
+      const initiallyOpen = safeStage === 4
+        ? new Set(remaining.filter((pos) => !isTileBlocked(pos, remaining)))
+        : null;
+      const placements = new Array(batch.length).fill(0);
+
+      for (const index of order) {
+        const symbol = batch[index];
+        const open = remaining.filter((pos) => !isTileBlocked(pos, remaining));
+        // When possible, put the third tile behind a tile removed in this batch.
+        const newlyOpen = initiallyOpen && placements[index] === 2
+          ? open.filter((pos) => !initiallyOpen.has(pos))
+          : [];
+        const pool = newlyOpen.length ? newlyOpen.slice(-3)
+          : safeStage === 4 ? open.slice(-3)
+          : safeStage === 1 ? open.slice(-12)
+          : open;
+        const pos = pool[Math.floor(Math.random() * pool.length)];
+        assignedSymbols[pos.idx] = symbol;
+        placements[index]++;
+        remaining.splice(remaining.indexOf(pos), 1);
       }
     }
 

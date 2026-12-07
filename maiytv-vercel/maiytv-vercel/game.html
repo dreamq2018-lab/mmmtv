@@ -1093,6 +1093,26 @@
   @media (prefers-reduced-motion: reduce) {
     .tray-tile, .tray-tile.matching, .toast-item, .tray-rack.shake { animation: none !important; }
   }
+  @media (min-width: 1024px) {
+    body:not(.embed-mode) .modal-card.title-card { max-width: 860px; }
+    body:not(.embed-mode) .title-heading { font-size: 46px; }
+    body:not(.embed-mode) .title-sub { font-size: 18px; }
+    body:not(.embed-mode) .title-progress,
+    body:not(.embed-mode) .rule-title,
+    body:not(.embed-mode) .rule-body,
+    body:not(.embed-mode) .stage-head,
+    body:not(.embed-mode) .stage-opt-num,
+    body:not(.embed-mode) .stage-opt-name { font-size: 15px; }
+    body:not(.embed-mode) .stage-opt { padding: 13px 8px; }
+    body:not(.embed-mode) .preview-tile { width: 80px; height: 80px; }
+    body:not(.embed-mode) .preview-tile svg { width: 32px; height: 32px; }
+    body:not(.embed-mode) .preview-tile-label { font-size: 11px; }
+    body:not(.embed-mode) .game-main { gap: 8px; padding-block: 4px; }
+    body:not(.embed-mode) .insight-strip { max-width: 760px; font-size: 15px; }
+    body:not(.embed-mode) .tray-wrap { max-width: clamp(490px, 64vh, 620px); }
+    body:not(.embed-mode) .tray-status,
+    body:not(.embed-mode) .booster-btn { font-size: 14px; }
+  }
 </style>
 <script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
 <body>
@@ -1756,6 +1776,8 @@
     btnMute: document.getElementById('btn-mute'),
     btnRestart: document.getElementById('btn-restart'),
     btnPause: document.getElementById('btn-pause'),
+    hudHeader: document.querySelector('.hud-header'),
+    gameFooter: document.querySelector('.game-footer'),
     boardFrame: document.getElementById('board-frame'),
     boardStage: document.getElementById('board-stage'),
     insightStrip: document.getElementById('insight-strip'),
@@ -1930,6 +1952,15 @@
       const maxH = Math.floor(availH / (def.rows + 0.35));
       return Math.max(36, Math.min(62, maxW, maxH));
     }
+    if (w >= 1024) {
+      const controlsHeight = dom.hudHeader.offsetHeight + dom.gameFooter.offsetHeight
+        + dom.insightStrip.offsetHeight;
+      // Reserve the frame padding, layer lift and the main area's vertical spacing.
+      const boardHeight = h - controlsHeight - 36 - def.maxLayer * 4 - 16;
+      const maxW = Math.floor((w - 96) / def.cols);
+      const maxH = Math.floor(boardHeight / def.rows);
+      return Math.max(44, Math.min(120, maxW, maxH));
+    }
     const hPad = w < 640 ? 36 : 96;
     const vRes = h < 740 ? 325 : 375;
     const availW = Math.max(260, w - hPad);
@@ -2003,7 +2034,9 @@
       const hasTwoLines = Boolean(meta.shortLines);
       const iconSize = Math.round(tileSizePx * (hasTwoLines ? 0.42 : 0.48));
       const isLongSingle = !hasTwoLines && meta.label.length >= 4;
-      const fontSizePx = hasTwoLines
+      const fontSizePx = tileSizePx > 76
+        ? Math.round(tileSizePx * (hasTwoLines ? 0.14 : isLongSingle ? 0.15 : 0.17))
+        : hasTwoLines
         ? (tileSizePx >= 64 ? 9.5 : tileSizePx >= 52 ? 8.5 : tileSizePx >= 42 ? 7.5 : 6.8)
         : (tileSizePx >= 64 ? (isLongSingle ? 10.5 : 12) : tileSizePx >= 52 ? (isLongSingle ? 9.5 : 11) : tileSizePx >= 42 ? (isLongSingle ? 8.5 : 9.5) : (isLongSingle ? 7.5 : 8.5));
 
@@ -2462,10 +2495,10 @@
 
   function renderAll() {
     renderHud();
-    renderBoard();
     renderInsight();
     renderTray();
     renderBoosters();
+    renderBoard();
     renderToasts();
     renderGameModal();
   }
@@ -2679,7 +2712,7 @@
   dom.btnAuto.addEventListener('click', handleAutoMatch);
   dom.btnShuffle.addEventListener('click', handleShuffle);
 
-  window.addEventListener('resize', () => { renderBoard(); renderTray(); });
+  window.addEventListener('resize', () => { renderTray(); renderBoard(); });
   window.addEventListener('keydown', (e) => {
     if (state.hallOfFameOpen) { if (e.key === 'Escape') closeHallOfFame(); return; }
     if (state.glossaryOpen) { if (e.key === 'Escape') closeGlossary(); return; }

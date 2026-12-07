@@ -863,23 +863,80 @@
       (station.startSeconds ? '&t=' + station.startSeconds + 's' : '');
   }
 
-  function openVideo(station, button) {
-    selectedButton = button;
+  let activeStation = null;
+  let youtubePlayer = null;
+  let youtubeApiPromise;
+
+  function loadYouTubeApi() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (!youtubeApiPromise) {
+      youtubeApiPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+        script.addEventListener('error', () => {
+          script.remove();
+          youtubeApiPromise = null;
+          reject(new Error('YouTube API could not load'));
+        }, { once: true });
+        document.head.append(script);
+      });
+    }
+    return youtubeApiPromise;
+  }
+
+  function updateVideoInfo(station) {
+    activeStation = station;
     document.querySelector('#video-title').textContent = station.name + ' · ' + station.title;
     youtube.href = youtubeWatchUrl(station);
     channel.hidden = !station.channelUrl;
     if (station.channelUrl) channel.href = station.channelUrl;
     else channel.removeAttribute('href');
+  }
+
+  function nextVideoStation(station) {
+    const current = stations.indexOf(station);
+    for (let offset = 1; offset < stations.length; offset++) {
+      const next = stations[(current + offset) % stations.length];
+      if (next.videoId) return next;
+    }
+    return null;
+  }
+
+  function openVideo(station, button) {
+    selectedButton = button;
+    youtubePlayer?.destroy();
+    youtubePlayer = null;
+    updateVideoInfo(station);
 
     const iframe = document.createElement('iframe');
     iframe.title = station.title;
-    iframe.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.src = 'https://www.youtube-nocookie.com/embed/' + station.videoId + '?autoplay=0&playsinline=1' +
-      (station.startSeconds ? '&start=' + station.startSeconds : '');
+    const params = new URLSearchParams({ autoplay: '0', playsinline: '1', enablejsapi: '1' });
+    if (['http:', 'https:'].includes(location.protocol)) params.set('origin', location.origin);
+    if (station.startSeconds) params.set('start', station.startSeconds);
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + station.videoId + '?' + params;
     document.querySelector('#local-playback-note').hidden = ['http:', 'https:'].includes(location.protocol);
     player.replaceChildren(iframe);
+    loadYouTubeApi().then((YT) => {
+      if (viewer.hidden || !player.contains(iframe)) return;
+      youtubePlayer = new YT.Player(iframe, {
+        events: {
+          onStateChange(event) {
+            if (event.target !== youtubePlayer || viewer.hidden || event.data !== YT.PlayerState.ENDED) return;
+            const next = nextVideoStation(activeStation);
+            if (!next) return;
+            updateVideoInfo(next);
+            iframe.title = next.title;
+            event.target.loadVideoById({ videoId: next.videoId, startSeconds: next.startSeconds || 0 });
+          },
+        },
+      });
+    }).catch(() => {
+      // The regular YouTube controls remain usable when the API cannot load.
+    });
     setViewerChannels(false);
     viewer.hidden = false;
     syncSideGameState();
@@ -1007,6 +1064,9 @@
     viewer.hidden = true;
     setViewerChannels(false);
     setViewportPlayer(false);
+    youtubePlayer?.destroy();
+    youtubePlayer = null;
+    activeStation = null;
     player.replaceChildren();
     if (viewerGameFrame) viewerGameFrame.src = 'about:blank';
     if (document.fullscreenElement === viewer) document.exitFullscreen().catch(() => {});

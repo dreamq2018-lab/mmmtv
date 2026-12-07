@@ -491,6 +491,28 @@
     .wall, .wall.curved { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .team { font-size: .75rem; }
   }
+  #viewer-channels { display: none; }
+  @media (min-width: 921px) {
+    main:has(#viewer:not([hidden])) {
+      width: min(1780px, calc(100% - 32px));
+      padding-top: 12px;
+    }
+    main:has(#viewer:not([hidden])) .hero,
+    main:has(#viewer:not([hidden])) .broadcasts-top,
+    main:has(#viewer:not([hidden]):not(.channels-open)) #tv-index,
+    #viewer:not([hidden]):not(.channels-open) ~ .stage {
+      display: none;
+    }
+    #viewer:not(:fullscreen):not(.viewport-player) #viewer-channels {
+      display: inline-flex;
+    }
+    #viewer:not(.game-hidden):not(:fullscreen):not(.viewport-player) .player-split {
+      grid-template-columns: minmax(0, 55fr) minmax(360px, 45fr);
+    }
+    #viewer:not(:fullscreen):not(.viewport-player) .player-game-frame {
+      height: clamp(500px, calc(100dvh - 130px), 950px);
+    }
+  }
 </style>
 <script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
 <body>
@@ -506,7 +528,6 @@
       <p class="intro">전국의 마을공동체가 직접 만드는 방송을 한곳에서 만나보세요.</p>
       <a class="action game-entry" href="/game.html">🎮 톡톡! 마을미디어 (마미블록)</a>
     </div>
-    <nav id="tv-index" class="tv-index" aria-label="마이TV 색인"></nav>
     <section id="viewer" hidden aria-labelledby="video-title">
     <div class="player-layout">
       <div class="player-header">
@@ -515,6 +536,7 @@
           <button class="action" id="toggle-side-game" type="button" aria-pressed="true">게임 숨기기</button>
           <a class="action" id="youtube" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
           <button class="action" id="fullscreen" type="button" aria-pressed="false">전체화면</button>
+          <button class="action" id="viewer-channels" type="button" aria-expanded="false" aria-controls="tv-index channel-stage">다른 채널 보기</button>
           <button class="action" id="close-player" type="button">플레이어 닫기</button>
         </div>
       </div>
@@ -537,7 +559,8 @@
       </div>
     </div>
   </section>
-    <section class="stage" aria-label="마을방송 모니터 벽">
+    <nav id="tv-index" class="tv-index" aria-label="마이TV 색인"></nav>
+    <section class="stage" id="channel-stage" aria-label="마을방송 모니터 벽">
       <div class="wall" id="wall"></div>
       <div class="floor" aria-hidden="true"></div>
       <button class="action directory-toggle" id="directory-toggle" type="button" aria-expanded="false" aria-controls="channel-directory">전체 채널 목록</button>
@@ -761,7 +784,20 @@
   const fullscreen = document.querySelector('#fullscreen');
   const toggleSideGame = document.querySelector('#toggle-side-game');
   const viewerGameFrame = document.querySelector('#viewer-game-frame');
+  const viewerChannels = document.querySelector('#viewer-channels');
   let sideGameVisible = true;
+
+  function setViewerChannels(open) {
+    viewer.classList.toggle('channels-open', open);
+    viewerChannels.setAttribute('aria-expanded', String(open));
+    viewerChannels.textContent = open ? '다른 채널 접기' : '다른 채널 보기';
+  }
+
+  viewerChannels.addEventListener('click', () => {
+    const open = !viewer.classList.contains('channels-open');
+    setViewerChannels(open);
+    if (open) (index.children.length ? index : document.querySelector('#channel-stage')).scrollIntoView({ block: 'start' });
+  });
   let selectedButton;
 
   function syncSideGameState() {
@@ -808,6 +844,7 @@
       (station.startSeconds ? '&start=' + station.startSeconds : '');
     document.querySelector('#local-playback-note').hidden = ['http:', 'https:'].includes(location.protocol);
     player.replaceChildren(iframe);
+    setViewerChannels(false);
     viewer.hidden = false;
     syncSideGameState();
     viewer.scrollIntoView({ block: 'start' });
@@ -926,6 +963,7 @@
 
   document.querySelector('#close-player').addEventListener('click', () => {
     viewer.hidden = true;
+    setViewerChannels(false);
     setViewportPlayer(false);
     player.replaceChildren();
     if (viewerGameFrame) viewerGameFrame.src = 'about:blank';

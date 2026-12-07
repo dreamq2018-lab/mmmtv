@@ -1,0 +1,2706 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>톡톡! 마을미디어 (마미블록) | 마을이야기TV</title>
+<meta name="description" content="마을미디어의 15가지 핵심 가치를 3개씩 모아 피우는 캐주얼 블록 매칭 퍼즐 — 톡톡! 마을미디어 (마미블록)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: 'Outfit', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Noto Sans KR', 'Outfit', system-ui, -apple-system, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at 50% 35%, #1E4235 0%, #132821 60%, #0D1C17 100%);
+    color: #F5F2EB;
+    overflow-x: hidden;
+  }
+
+  button, input {
+    font-family: inherit;
+  }
+
+  .font-display { font-family: var(--font-display); }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  .app-shell {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Top HUD */
+  .hud-header {
+    width: 100%;
+    border-bottom: 1px solid #274B3E;
+    background: rgba(16, 34, 28, 0.85);
+    backdrop-filter: blur(8px);
+  }
+  .hud-inner {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #2C5244;
+    background: #163128;
+    color: #CFE0D7;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color .15s, color .15s;
+  }
+  .home-link:hover { background: #1E4035; color: #fff; }
+  .brand-btn {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #FAF7F0;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .15s;
+  }
+  .brand-btn:hover { color: #FCD34D; }
+  .hud-stage-badge {
+    display: none;
+    font-size: 12px;
+    color: #9AB3A6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #C7D8CF;
+    white-space: nowrap;
+  }
+  .hud-stats strong.white { color: #fff; }
+  .hud-stats strong.amber { color: #FCD34D; }
+  .hud-combo { display: none; font-weight: 600; color: #6EE7B7; }
+  .hud-dot { color: #4B7263; }
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #2C5244;
+    background: #163128;
+    color: #CFE0D7;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s;
+  }
+  .hud-btn:hover { background: #1E4035; color: #fff; }
+  .hud-btn.icon-only { width: 36px; padding: 0; }
+  .hud-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .hud-btn-label { display: none; }
+  .hud-btn-label-md { display: none; }
+  .hud-count { color: #9EB7AA; }
+
+  @media (min-width: 640px) {
+    .hud-inner { padding: 12px 24px; }
+    .brand-btn { font-size: 20px; }
+    .hud-stage-badge { display: inline; }
+    .hud-stats { font-size: 14px; gap: 10px; }
+    .hud-combo { display: inline; }
+    .hud-btn { padding: 0 12px; }
+    .hud-btn-label { display: inline; }
+  }
+  @media (min-width: 768px) {
+    .hud-btn-label-md { display: inline; }
+  }
+  @media (max-width: 520px) {
+    .brand-sub { display: none; }
+    .home-link-text { display: none; }
+  }
+
+  /* Main Board Area */
+  .game-main {
+    position: relative;
+    z-index: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+  .board-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    border: 1px solid rgba(46, 87, 72, 0.85);
+    background: rgba(23, 51, 42, 0.78);
+    box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.4);
+  }
+  .board-stage { position: relative; }
+
+  /* Board Tile */
+  .board-tile {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 12px;
+    user-select: none;
+    transition: transform 150ms ease-out, filter 150ms ease-out;
+  }
+  .board-tile:focus-visible {
+    outline: 2px solid #FBBF24;
+    outline-offset: 2px;
+  }
+  .board-tile.open { cursor: pointer; }
+  .board-tile.open:hover { transform: translateY(-4px); }
+  .board-tile.open:active { transform: translateY(2px); }
+  .board-tile.blocked {
+    cursor: not-allowed;
+    filter: brightness(0.58) saturate(0.65);
+  }
+
+  .tile-shell {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    border-left: 1px solid #E5DEC9;
+    border-right: 1px solid #E5DEC9;
+    border-bottom: 5px solid #BFB6A2;
+    background: #FCFBF7;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38);
+    transition: box-shadow 150ms;
+  }
+  .board-tile.open:hover .tile-shell {
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+  .board-tile.blocked .tile-shell {
+    background: #D7D2C8;
+    border-top-color: #E4DFD6;
+    border-left-color: #BEB8AC;
+    border-right-color: #BEB8AC;
+    border-bottom-color: #9A9385;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  }
+  .board-tile.highlighted .tile-shell {
+    background: #FFFBEB;
+    border-left-color: #FCD34D;
+    border-right-color: #FCD34D;
+    border-bottom-color: #F59E0B;
+    box-shadow: 0 0 0 2px #FBBF24, 0 8px 18px rgba(245, 158, 11, 0.38);
+  }
+
+  .tile-inner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 88%;
+    height: 84%;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 0 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .tile-facet {
+    pointer-events: none;
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 1px;
+    height: 38%;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+  }
+  .tile-icon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tile-icon svg { width: 100%; height: 100%; }
+  .tile-label {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .tile-label span { display: block; }
+
+  /* Insight Strip */
+  .insight-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    width: 100%;
+    max-width: 560px;
+    border-radius: 12px;
+    border: 1px solid #26473B;
+    background: rgba(17, 36, 30, 0.85);
+    padding: 6px 16px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .insight-strip p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .insight-placeholder { color: #8CA69A; }
+  .insight-prefix { font-weight: 600; color: #FCD34D; }
+  .insight-sep { margin: 0 6px; color: #517A69; }
+  .insight-name { font-weight: 700; color: #fff; }
+  .insight-msg { color: #C3D5CB; }
+
+  /* Footer Tray + Boosters */
+  .game-footer {
+    width: 100%;
+    padding: 4px 12px 18px;
+  }
+  .tray-wrap {
+    position: relative;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 490px;
+  }
+  .toast-stack {
+    pointer-events: none;
+    position: absolute;
+    top: -48px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 30;
+  }
+  .toast-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.6);
+    background: rgba(15, 47, 36, 0.96);
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #A7F3D0;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    animation: float-score 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .toast-item.amber {
+    border-color: rgba(251, 191, 36, 0.6);
+    background: rgba(46, 33, 11, 0.96);
+    color: #FDE68A;
+  }
+  .toast-item.gold {
+    border-color: rgba(252, 211, 77, 0.7);
+    background: rgba(43, 34, 16, 0.96);
+    color: #FEF3C7;
+  }
+  .toast-score { color: #FCD34D; }
+  .toast-sub { color: #fff; font-weight: 600; }
+
+  .tray-status {
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .tray-count { color: #B8C7BE; }
+  .tray-hint { color: #8BA397; }
+  .tray-danger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    color: #FDA4AF;
+  }
+
+  .tray-rack {
+    border-radius: 16px;
+    border: 1px solid #4D3B2E;
+    background: #261D17;
+    padding: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    transition: border-color 150ms, background-color 150ms;
+  }
+  .tray-rack.danger {
+    border-color: rgba(244, 63, 94, 0.7);
+    background: #2A1718;
+  }
+  .tray-rack.shake { animation: gentle-shake 220ms ease-in-out; }
+
+  .tray-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 640px) {
+    .tray-rack { padding: 10px; }
+    .tray-grid { gap: 8px; }
+  }
+  .tray-slot {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid #3A2D23;
+    background: rgba(24, 18, 14, 0.85);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+  .tray-slot.filled {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .tray-slot.last-danger {
+    border-style: dashed;
+    border-color: rgba(251, 113, 133, 0.6);
+    background: #1B1011;
+  }
+  .tray-tile {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border-top: 1px solid #fff;
+    border-left: 1px solid #E5DEC9;
+    border-right: 1px solid #E5DEC9;
+    border-bottom: 4px solid #BFB6A2;
+    background: #FCFBF7;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    animation: tile-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .tray-tile.matching {
+    border-color: #34D399;
+    background: #ECFDF5;
+    box-shadow: 0 0 0 2px #34D399;
+    animation: tile-match-burst 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .tray-tile-inner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 88%;
+    height: 86%;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 0 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  }
+  .tray-tile-label {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .tray-tile-label span { display: block; }
+
+  .booster-row {
+    margin: 12px auto 0;
+    width: 100%;
+    max-width: 490px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .booster-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    border: 1px solid #315648;
+    background: #183329;
+    padding: 10px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #EAF2EE;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s, opacity .15s;
+  }
+  .booster-btn:hover:not(:disabled) { background: #214538; }
+  .booster-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .booster-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .booster-count { font-size: 12px; color: #9BB4A7; }
+
+  /* Compact Split-View Embed Mode (?embed=1) */
+  body.embed-mode .home-link,
+  body.embed-mode .title-back-row { display: none; }
+  body.embed-mode .hud-inner { padding: 8px 10px; gap: 6px; }
+  body.embed-mode .brand-btn { font-size: 14px; }
+  body.embed-mode .brand-sub { display: none; }
+  body.embed-mode .hud-stage-badge { display: none; }
+  body.embed-mode .hud-stats { font-size: 12px; gap: 5px; }
+  body.embed-mode .hud-btn { height: 32px; padding: 0 7px; font-size: 11px; }
+  body.embed-mode .hud-btn.icon-only { width: 32px; padding: 0; }
+  body.embed-mode .hud-btn-label,
+  body.embed-mode .hud-btn-label-md { display: none; }
+  body.embed-mode .game-main { gap: 6px; padding: 6px 8px; }
+  body.embed-mode .board-frame { border-radius: 18px; }
+  body.embed-mode .insight-strip { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+  body.embed-mode .game-footer { padding: 2px 10px 10px; }
+  body.embed-mode .tray-status { margin-bottom: 4px; font-size: 11px; }
+  body.embed-mode .tray-rack { padding: 6px; border-radius: 14px; }
+  body.embed-mode .tray-grid { gap: 4px; }
+  body.embed-mode .booster-row { margin-top: 8px; gap: 6px; }
+  body.embed-mode .booster-btn { padding: 7px 6px; font-size: 11.5px; border-radius: 10px; }
+  body.embed-mode .modal-card { padding: 18px; }
+  body.embed-mode .rules-grid { gap: 8px; padding: 12px 0; }
+  body.embed-mode .title-heading { font-size: 20px; }
+  body.embed-mode .title-sub { font-size: 12.5px; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    background: rgba(10, 20, 16, 0.88);
+    padding: 16px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.top-layer {
+    z-index: 1100;
+    background: rgba(9, 19, 15, 0.88);
+  }
+  .modal-backdrop[hidden] { display: none; }
+
+  .modal-card {
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    border: 1px solid #2F5244;
+    background: #172E26;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  @media (min-width: 640px) {
+    .modal-card.wide { padding: 32px; }
+  }
+  .modal-card.title-card { max-width: 576px; }
+  .modal-card.pause-card { max-width: 384px; text-align: center; }
+  .modal-card.summary-card { max-width: 448px; text-align: center; border-color: rgba(16, 185, 129, 0.4); background: #152D24; }
+  .modal-card.gameover-card { max-width: 448px; text-align: center; border-color: rgba(244, 63, 94, 0.4); background: #22191B; }
+  .modal-card.sheet-card {
+    max-width: 672px;
+    max-height: 86vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #162D25;
+  }
+
+  .preview-trio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .preview-tile {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    border-left: 1px solid #E5DEC9;
+    border-right: 1px solid #E5DEC9;
+    border-bottom: 5px solid #BFB6A2;
+    background: #FCFBF7;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+    padding: 4px;
+  }
+  .preview-tile.lifted { transform: translateY(-6px); }
+  .preview-tile-inner {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .preview-tile svg { position: relative; z-index: 1; width: 26px; height: 26px; }
+  .preview-tile-label { position: relative; z-index: 1; font-size: 8.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
+
+  .title-heading {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #FAF7F0;
+  }
+  .title-sub {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: #B6C9BF;
+  }
+  .title-progress {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(252, 211, 77, 0.92);
+  }
+
+  .rules-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    border-top: 1px solid #2A493D;
+    border-bottom: 1px solid #2A493D;
+    padding: 16px 0;
+  }
+  @media (min-width: 640px) {
+    .rules-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .rule-title { font-size: 12px; font-weight: 600; }
+  .rule-title.amber { color: #FCD34D; }
+  .rule-title.emerald { color: #6EE7B7; }
+  .rule-title.rose { color: #FDA4AF; }
+  .rule-body { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: #C8D8D0; }
+
+  .stage-section { margin-top: 16px; }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #A3B9AE;
+  }
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stage-opt {
+    border-radius: 12px;
+    border: 1px solid #2E5043;
+    background: #13261F;
+    padding: 10px 6px;
+    text-align: center;
+    color: #B7C8BF;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s, color .15s;
+  }
+  .stage-opt:hover { border-color: #44715F; color: #fff; }
+  .stage-opt.active {
+    border-color: #FBBF24;
+    background: rgba(251, 191, 36, 0.15);
+    color: #FDE68A;
+  }
+  .stage-opt-num { font-size: 12px; font-weight: 700; }
+  .stage-opt-name { margin-top: 2px; font-size: 11px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .title-cta-row {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .title-cta-row { flex-direction: row; }
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid #34594B;
+    background: #1D3930;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #EAF2EE;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .15s;
+  }
+  .btn-secondary:hover { background: #23453A; }
+  .btn-primary {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: #FBBF24;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1B160C;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+    transition: background-color .15s;
+  }
+  .btn-primary:hover { background: #FCD34D; }
+  .btn-emerald {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: #34D399;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #092118;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+  }
+  .btn-emerald:hover { background: #6EE7B7; }
+  .btn-ghost {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #9CB3A7;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-ghost:hover { color: #fff; }
+
+  .title-back-row {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+  }
+  .title-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9CB3A7;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .title-back-link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+  .modal-icon-badge {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-icon-badge.win { background: rgba(52, 211, 153, 0.16); color: #6EE7B7; }
+  .modal-icon-badge.lose { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
+
+  .stats-grid-3 {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    border-top: 1px solid #274B3E;
+    border-bottom: 1px solid #274B3E;
+    padding: 14px 0;
+  }
+  .stats-grid-2 {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    border-top: 1px solid #3B2A2E;
+    border-bottom: 1px solid #3B2A2E;
+    padding: 14px 0;
+  }
+  .stat-label { font-size: 12px; color: #8CA699; }
+  .stat-label.lose { color: #B59A9E; }
+  .stat-val { margin-top: 4px; font-size: 18px; font-weight: 700; }
+
+  /* Hall of Fame Register Box */
+  .hof-box {
+    margin-top: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: #10241D;
+    padding: 14px;
+    text-align: left;
+  }
+  .hof-box.gameover {
+    border-color: #463136;
+    background: #191214;
+  }
+  .hof-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hof-box-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #FCD34D;
+  }
+  .hof-link-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #B6C9BF;
+    cursor: pointer;
+  }
+  .hof-link-btn:hover { color: #fff; text-decoration: underline; }
+  .hof-form-desc { margin: 10px 0 0; font-size: 12px; color: #C6D5CD; }
+  .hof-input-row { margin-top: 8px; display: flex; gap: 8px; }
+  .hof-input {
+    min-width: 0;
+    flex: 1;
+    border-radius: 8px;
+    border: 1px solid #34594B;
+    background: #0F211B;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #FAF7F0;
+  }
+  .hof-input:focus { outline: none; border-color: #FBBF24; }
+  .hof-submit {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 8px;
+    background: #FBBF24;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1B160C;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hof-submit:hover { background: #FCD34D; }
+  .hof-error { margin: 6px 0 0; font-size: 12px; color: #FDA4AF; }
+  .hof-done {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6EE7B7;
+  }
+  .hof-top3 { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .hof-top3-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 8px;
+    border: 1px solid #27463A;
+    background: #132921;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #C6D5CD;
+  }
+  .hof-top3-row.mine {
+    border-color: rgba(251, 191, 36, 0.7);
+    background: rgba(251, 191, 36, 0.12);
+    color: #FDE68A;
+  }
+
+  /* Glossary & Hall of Fame Sheet Modals */
+  .sheet-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid #284A3D;
+    padding: 16px 24px;
+  }
+  .sheet-title { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #FAF7F0; }
+  .sheet-sub { margin: 2px 0 0; font-size: 12px; color: #A3B9AE; }
+  .sheet-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #2C5244;
+    background: #1B372D;
+    color: #CFE0D7;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sheet-close:hover { background: #22463A; color: #fff; }
+  .sheet-tabs-bar {
+    border-bottom: 1px solid #284A3D;
+    padding: 12px 24px;
+  }
+  .sheet-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-radius: 12px;
+    background: #10221C;
+    padding: 4px;
+  }
+  .sheet-tab {
+    flex: 1;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9BB3A7;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sheet-tab:hover { color: #fff; }
+  .sheet-tab.active { background: #254B3E; color: #FDE68A; }
+
+  .sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+  }
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .glossary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .glossary-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-radius: 12px;
+    border: 1px solid #254237;
+    background: rgba(19, 38, 31, 0.85);
+    padding: 14px;
+  }
+  .glossary-card.collected {
+    border-color: #335C4C;
+    background: #1B372D;
+  }
+  .glossary-icon {
+    position: relative;
+    overflow: hidden;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .glossary-icon-inner {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .glossary-icon svg { position: relative; z-index: 1; width: 28px; height: 28px; }
+  .glossary-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .glossary-label { font-size: 14px; font-weight: 700; color: #FAF7F0; }
+  .glossary-status { font-size: 11px; white-space: nowrap; color: #7D978B; }
+  .glossary-status.ok { color: #6EE7B7; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .glossary-cat { margin-top: 2px; font-size: 11px; font-weight: 500; color: rgba(252, 211, 77, 0.86); }
+  .glossary-msg { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: #C9D8D0; }
+
+  .hof-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px dashed #2C5244;
+    background: rgba(18, 38, 31, 0.72);
+    padding: 46px 24px;
+    text-align: center;
+  }
+  .hof-list { display: flex; flex-direction: column; gap: 8px; }
+  .hof-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: 12px;
+    border: 1px solid #294A3E;
+    background: #132821;
+    padding: 12px 16px;
+  }
+  .hof-row.mine {
+    border-color: rgba(251, 191, 36, 0.75);
+    background: rgba(251, 191, 36, 0.12);
+  }
+  .hof-rank { width: 36px; flex-shrink: 0; text-align: center; font-size: 14px; font-weight: 700; color: #8FA89C; }
+  .hof-rank.r1 { color: #FCD34D; }
+  .hof-rank.r2 { color: #E2E8F0; }
+  .hof-rank.r3 { color: #FDBA74; }
+  .sheet-footer {
+    border-top: 1px solid #284A3D;
+    padding: 12px 24px;
+    text-align: center;
+    font-size: 11px;
+    color: #8FA89C;
+  }
+
+  @keyframes tile-pop-in {
+    0% { opacity: 0; transform: scale(0.78) translateY(8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes tile-match-burst {
+    0% { opacity: 1; transform: scale(1); }
+    45% { opacity: 1; transform: scale(1.16); }
+    100% { opacity: 0; transform: scale(0.5); }
+  }
+  @keyframes float-score {
+    0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+    18% { opacity: 1; transform: translateY(0) scale(1); }
+    82% { opacity: 1; transform: translateY(-10px) scale(1); }
+    100% { opacity: 0; transform: translateY(-20px) scale(0.96); }
+  }
+  @keyframes gentle-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tray-tile, .tray-tile.matching, .toast-item, .tray-rack.shake { animation: none !important; }
+  }
+</style>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body>
+<div class="app-shell">
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="hud-left">
+        <a href="/" class="home-link" title="마을이야기TV 홈으로 돌아가기">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span class="home-link-text">마이TV</span>
+        </a>
+        <button type="button" id="brand-title-btn" class="brand-btn">
+          톡톡! 마을미디어 <span class="brand-sub">(마미블록)</span>
+        </button>
+        <span id="hud-stage-badge" class="hud-stage-badge">1단계 · 인턴기자</span>
+      </div>
+
+      <div class="hud-stats tabular-nums">
+        <span>남은 <strong id="hud-remaining" class="white">45</strong></span>
+        <span class="hud-dot" aria-hidden="true">·</span>
+        <span>점수 <strong id="hud-score" class="amber">0</strong></span>
+        <span id="hud-combo-wrap" class="hud-combo" hidden>
+          <span class="hud-dot" aria-hidden="true">·</span>
+          <span id="hud-combo-text">2연속 콤보</span>
+        </span>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" id="btn-hof" class="hud-btn" aria-label="명예의 전당 열기" title="명예의 전당">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span class="hud-btn-label-md">명예의 전당</span>
+        </button>
+        <button type="button" id="btn-glossary" class="hud-btn" aria-label="가치 도감 열기" title="가치 도감">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span class="hud-btn-label">가치 도감</span>
+          <span id="hud-discovered-count" class="hud-count tabular-nums">0/15</span>
+        </button>
+        <button type="button" id="btn-mute" class="hud-btn icon-only" aria-label="소리 끄기" title="소리 끄기"></button>
+        <button type="button" id="btn-restart" class="hud-btn icon-only" aria-label="현재 스테이지 다시 시작" title="다시 시작">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button type="button" id="btn-pause" class="hud-btn" aria-label="일시 정지" title="일시 정지">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span class="hud-btn-label">일시정지</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-main">
+    <div id="board-frame" class="board-frame">
+      <div id="board-stage" class="board-stage"></div>
+    </div>
+
+    <div id="insight-strip" class="insight-strip">
+      <p class="insight-placeholder">타일을 올리거나 3개를 모으면 블록의 캐치프레이즈가 여기에 표시됩니다.</p>
+    </div>
+  </main>
+
+  <footer class="game-footer">
+    <div class="tray-wrap">
+      <div id="toast-stack" class="toast-stack"></div>
+      <div class="tray-status">
+        <span id="tray-count" class="tray-count tabular-nums">보관함 0 / 7칸</span>
+        <span id="tray-status-msg" class="tray-hint">같은 키워드 3개가 모이면 사라집니다</span>
+      </div>
+      <div id="tray-rack" class="tray-rack">
+        <div id="tray-grid" class="tray-grid"></div>
+      </div>
+    </div>
+
+    <div class="booster-row">
+      <button type="button" id="btn-undo" class="booster-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        <span>되돌리기</span>
+        <span id="count-undo" class="booster-count tabular-nums">(3)</span>
+      </button>
+      <button type="button" id="btn-auto" class="booster-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>
+        <span>자동 매치</span>
+        <span id="count-auto" class="booster-count tabular-nums">(2)</span>
+      </button>
+      <button type="button" id="btn-shuffle" class="booster-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+        <span>섞기</span>
+        <span id="count-shuffle" class="booster-count tabular-nums">(2)</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- State Modal (Title / Pause / Round Summary / Game Over) -->
+<div id="game-modal-backdrop" class="modal-backdrop">
+  <div id="game-modal-card" class="modal-card"></div>
+</div>
+
+<!-- Glossary Modal -->
+<div id="glossary-backdrop" class="modal-backdrop top-layer" hidden>
+  <div class="modal-card sheet-card" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="sheet-header">
+      <div>
+        <h2 id="glossary-title" class="sheet-title">마을미디어 핵심 가치 도감</h2>
+        <p id="glossary-sub" class="sheet-sub tabular-nums">게임을 플레이하며 3개씩 매치하면 가치가 기록됩니다 · 수집 현황 0 / 15</p>
+      </div>
+      <button type="button" id="glossary-close" class="sheet-close" aria-label="도감 닫기">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-tabs-bar">
+      <div id="glossary-tabs" class="sheet-tabs"></div>
+    </div>
+    <div id="glossary-body" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Hall of Fame Modal -->
+<div id="hof-backdrop" class="modal-backdrop top-layer" hidden>
+  <div class="modal-card sheet-card" role="dialog" aria-modal="true" aria-labelledby="hof-title">
+    <div class="sheet-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(251,191,36,0.15);color:#FCD34D;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <div>
+          <h2 id="hof-title" class="sheet-title">명예의 전당</h2>
+          <p class="sheet-sub">4단계(편집국장) 미션을 모두 완료한 기자단의 완료 횟수 순위입니다.</p>
+        </div>
+      </div>
+      <button type="button" id="hof-close" class="sheet-close" aria-label="명예의 전당 닫기">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="hof-body" class="sheet-body"></div>
+    <div class="sheet-footer">같은 닉네임으로 4단계 미션을 다시 완료하면 완료 횟수가 누적되어 순위가 올라갑니다.</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const IS_EMBED = new URLSearchParams(window.location.search).get('embed') === '1';
+  if (IS_EMBED) {
+    document.body.classList.add('embed-mode');
+  }
+
+  const MAX_STAGE = 4;
+  const MAX_TRAY_SLOTS = 7;
+  const STORAGE_BEST_SCORE = 'moatile_best_score_v1';
+  const STORAGE_CLEARED_STAGES = 'moatile_cleared_stages_v1';
+  const STORAGE_DISCOVERED = 'moatile_community_discovered_v2';
+  const STORAGE_HALL_OF_FAME = 'moatile_hall_of_fame_v2';
+
+  const MEDIA_CATALOG = [
+    {
+      id: 'm_community',
+      label: '마을공동체',
+      shortLines: ['마을', '공동체'],
+      category: 'value',
+      categoryName: '핵심 가치 블록',
+      matchMessage: '함께하니 더 즐거운 마을공동체!',
+      accentBg: '#FFEDD5',
+      accentBorder: '#FDBA74',
+      labelColor: '#7C2D12',
+      jewelSurface: 'linear-gradient(155deg, #FFF7ED 0%, #FED7AA 100%)',
+      jewelInner: 'linear-gradient(145deg, #FFFBF5 0%, #FFEDD5 46%, #FDBA74 100%)',
+      jewelBorder: '#FB923C',
+      jewelLip: '#C2410C',
+      jewelGlow: 'rgba(249, 115, 22, 0.34)',
+    },
+    {
+      id: 'm_communication',
+      label: '이웃소통',
+      category: 'value',
+      categoryName: '핵심 가치 블록',
+      matchMessage: '마음이 통했다! 이웃소통 연결!',
+      accentBg: '#E0F2FE',
+      accentBorder: '#7DD3FC',
+      labelColor: '#0C4A6E',
+      jewelSurface: 'linear-gradient(155deg, #F0F9FF 0%, #BAE6FD 100%)',
+      jewelInner: 'linear-gradient(145deg, #F8FCFF 0%, #E0F2FE 46%, #7DD3FC 100%)',
+      jewelBorder: '#38BDF8',
+      jewelLip: '#0284C7',
+      jewelGlow: 'rgba(56, 189, 248, 0.36)',
+    },
+    {
+      id: 'm_participation',
+      label: '주민참여',
+      category: 'value',
+      categoryName: '핵심 가치 블록',
+      matchMessage: '내가 만드는 우리 동네, 주민참여 완료!',
+      accentBg: '#ECFCCB',
+      accentBorder: '#BEF264',
+      labelColor: '#365314',
+      jewelSurface: 'linear-gradient(155deg, #F7FEE7 0%, #D9F99D 100%)',
+      jewelInner: 'linear-gradient(145deg, #FAFFF0 0%, #ECFCCB 46%, #BEF264 100%)',
+      jewelBorder: '#84CC16',
+      jewelLip: '#4D7C0F',
+      jewelGlow: 'rgba(132, 204, 22, 0.34)',
+    },
+    {
+      id: 'm_empathy',
+      label: '세대공감',
+      category: 'value',
+      categoryName: '핵심 가치 블록',
+      matchMessage: '어르신부터 아이까지, 세대공감 100%!',
+      accentBg: '#FEF9C3',
+      accentBorder: '#FDE047',
+      labelColor: '#713F12',
+      jewelSurface: 'linear-gradient(155deg, #FEFCE8 0%, #FEF08A 100%)',
+      jewelInner: 'linear-gradient(145deg, #FFFFF3 0%, #FEF9C3 46%, #FDE047 100%)',
+      jewelBorder: '#EAB308',
+      jewelLip: '#A16207',
+      jewelGlow: 'rgba(234, 179, 8, 0.36)',
+    },
+    {
+      id: 'm_democracy',
+      label: '풀뿌리민주주의',
+      shortLines: ['풀뿌리', '민주주의'],
+      category: 'value',
+      categoryName: '핵심 가치 블록',
+      matchMessage: '아래에서 피어나는 힘, 풀뿌리민주주의!',
+      accentBg: '#D1FAE5',
+      accentBorder: '#6EE7B7',
+      labelColor: '#064E3B',
+      jewelSurface: 'linear-gradient(155deg, #ECFDF5 0%, #A7F3D0 100%)',
+      jewelInner: 'linear-gradient(145deg, #F4FFF9 0%, #D1FAE5 46%, #6EE7B7 100%)',
+      jewelBorder: '#10B981',
+      jewelLip: '#047857',
+      jewelGlow: 'rgba(16, 185, 129, 0.36)',
+    },
+    {
+      id: 'm_radio',
+      label: '마을방송',
+      category: 'activity',
+      categoryName: '활동 및 기록 블록',
+      matchMessage: '온 동네에 울려 퍼지는 마을방송 온에어!',
+      accentBg: '#FFE4E6',
+      accentBorder: '#FDA4AF',
+      labelColor: '#881337',
+      jewelSurface: 'linear-gradient(155deg, #FFF1F2 0%, #FECDD3 100%)',
+      jewelInner: 'linear-gradient(145deg, #FFF8F9 0%, #FFE4E6 46%, #FDA4AF 100%)',
+      jewelBorder: '#F43F5E',
+      jewelLip: '#BE123C',
+      jewelGlow: 'rgba(244, 63, 94, 0.34)',
+    },
+    {
+      id: 'm_newspaper',
+      label: '마을신문',
+      category: 'activity',
+      categoryName: '활동 및 기록 블록',
+      matchMessage: '따끈따끈한 동네 소식, 마을신문 발행!',
+      accentBg: '#F3E8D8',
+      accentBorder: '#DFC39B',
+      labelColor: '#4A3824',
+      jewelSurface: 'linear-gradient(155deg, #FAF5EE 0%, #EBD7BC 100%)',
+      jewelInner: 'linear-gradient(145deg, #FDFBF7 0%, #F3E8D8 46%, #DFC39B 100%)',
+      jewelBorder: '#C09866',
+      jewelLip: '#785B38',
+      jewelGlow: 'rgba(192, 152, 102, 0.34)',
+    },
+    {
+      id: 'm_archiving',
+      label: '지역아카이빙',
+      shortLines: ['지역', '아카이빙'],
+      category: 'activity',
+      categoryName: '활동 및 기록 블록',
+      matchMessage: '오늘의 역사를 담다, 지역아카이빙 저장!',
+      accentBg: '#F3E8FF',
+      accentBorder: '#D8B4FE',
+      labelColor: '#581C87',
+      jewelSurface: 'linear-gradient(155deg, #FAF5FF 0%, #E9D5FF 100%)',
+      jewelInner: 'linear-gradient(145deg, #FDF9FF 0%, #F3E8FF 46%, #D8B4FE 100%)',
+      jewelBorder: '#A855F7',
+      jewelLip: '#7E22CE',
+      jewelGlow: 'rgba(168, 85, 247, 0.35)',
+    },
+    {
+      id: 'm_storytelling',
+      label: '로컬스토리텔링',
+      shortLines: ['로컬', '스토리텔링'],
+      category: 'activity',
+      categoryName: '활동 및 기록 블록',
+      matchMessage: '골목마다 숨은 이야기, 로컬스토리텔링 완성!',
+      accentBg: '#FCE7F3',
+      accentBorder: '#F9A8D4',
+      labelColor: '#831843',
+      jewelSurface: 'linear-gradient(155deg, #FDF2F8 0%, #FBCFE8 100%)',
+      jewelInner: 'linear-gradient(145deg, #FFF8FC 0%, #FCE7F3 46%, #F9A8D4 100%)',
+      jewelBorder: '#EC4899',
+      jewelLip: '#BE185D',
+      jewelGlow: 'rgba(236, 72, 153, 0.34)',
+    },
+    {
+      id: 'm_reporters',
+      label: '시민기자단',
+      shortLines: ['시민', '기자단'],
+      category: 'activity',
+      categoryName: '활동 및 기록 블록',
+      matchMessage: '현장의 목소리를 전한다, 시민기자단 출동!',
+      accentBg: '#E0E7FF',
+      accentBorder: '#A5B4FC',
+      labelColor: '#312E81',
+      jewelSurface: 'linear-gradient(155deg, #EEF2FF 0%, #C7D2FE 100%)',
+      jewelInner: 'linear-gradient(145deg, #F7F9FF 0%, #E0E7FF 46%, #A5B4FC 100%)',
+      jewelBorder: '#6366F1',
+      jewelLip: '#3730A3',
+      jewelGlow: 'rgba(99, 102, 241, 0.35)',
+    },
+    {
+      id: 'm_agora',
+      label: '공론장',
+      category: 'goal',
+      categoryName: '확장 및 사회적 가치 블록',
+      matchMessage: '모두의 생각이 모이는 열린 공론장!',
+      accentBg: '#CCFBF1',
+      accentBorder: '#5EEAD4',
+      labelColor: '#134E4A',
+      jewelSurface: 'linear-gradient(155deg, #F0FDFA 0%, #99F6E4 100%)',
+      jewelInner: 'linear-gradient(145deg, #F7FFFD 0%, #CCFBF1 46%, #5EEAD4 100%)',
+      jewelBorder: '#14B8A6',
+      jewelLip: '#0F766E',
+      jewelGlow: 'rgba(20, 184, 166, 0.36)',
+    },
+    {
+      id: 'm_literacy',
+      label: '디지털리터러시',
+      shortLines: ['디지털', '리터러시'],
+      category: 'goal',
+      categoryName: '확장 및 사회적 가치 블록',
+      matchMessage: '똑똑하게 읽고 나누는 디지털리터러시!',
+      accentBg: '#DBEAFE',
+      accentBorder: '#93C5FD',
+      labelColor: '#1E3A8A',
+      jewelSurface: 'linear-gradient(155deg, #EFF6FF 0%, #BFDBFE 100%)',
+      jewelInner: 'linear-gradient(145deg, #F7FAFF 0%, #DBEAFE 46%, #93C5FD 100%)',
+      jewelBorder: '#3B82F6',
+      jewelLip: '#1D4ED8',
+      jewelGlow: 'rgba(59, 130, 246, 0.35)',
+    },
+    {
+      id: 'm_welfare',
+      label: '미디어복지',
+      shortLines: ['미디어', '복지'],
+      category: 'goal',
+      categoryName: '확장 및 사회적 가치 블록',
+      matchMessage: '소외되는 이웃 없이, 모두의 미디어복지!',
+      accentBg: '#FFE0EA',
+      accentBorder: '#FF9EBB',
+      labelColor: '#881337',
+      jewelSurface: 'linear-gradient(155deg, #FFF0F5 0%, #FFC2D6 100%)',
+      jewelInner: 'linear-gradient(145deg, #FFF7FA 0%, #FFE0EA 46%, #FF9EBB 100%)',
+      jewelBorder: '#F472B6',
+      jewelLip: '#9F1239',
+      jewelGlow: 'rgba(244, 114, 182, 0.35)',
+    },
+    {
+      id: 'm_revitalization',
+      label: '지역활성화',
+      shortLines: ['지역', '활성화'],
+      category: 'goal',
+      categoryName: '확장 및 사회적 가치 블록',
+      matchMessage: '동네에 활기가 팡팡! 지역활성화 대성공!',
+      accentBg: '#FEF3C7',
+      accentBorder: '#FCD34D',
+      labelColor: '#78350F',
+      jewelSurface: 'linear-gradient(155deg, #FFFBEB 0%, #FDE68A 100%)',
+      jewelInner: 'linear-gradient(145deg, #FFFDF5 0%, #FEF3C7 46%, #FCD34D 100%)',
+      jewelBorder: '#F59E0B',
+      jewelLip: '#B45309',
+      jewelGlow: 'rgba(245, 158, 11, 0.36)',
+    },
+    {
+      id: 'm_localinfo',
+      label: '생활밀착형정보',
+      shortLines: ['생활밀착형', '정보'],
+      category: 'goal',
+      categoryName: '확장 및 사회적 가치 블록',
+      matchMessage: '내 일상에 꼭 필요한 생활밀착형정보 도착!',
+      accentBg: '#F4F7C5',
+      accentBorder: '#E5EC7A',
+      labelColor: '#4D550B',
+      jewelSurface: 'linear-gradient(155deg, #FCFDEA 0%, #ECF2A5 100%)',
+      jewelInner: 'linear-gradient(145deg, #FEFFF4 0%, #F4F7C5 46%, #E5EC7A 100%)',
+      jewelBorder: '#C0CA33',
+      jewelLip: '#827717',
+      jewelGlow: 'rgba(192, 202, 51, 0.35)',
+    },
+  ];
+
+  const TILE_META_MAP = Object.fromEntries(MEDIA_CATALOG.map((m) => [m.id, m]));
+
+  const TILE_SVG = {
+    m_community: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 23L18 14L28 23V37H8V23Z" fill="#FB923C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 25L31 17L40 25V37H22V25Z" fill="#FDBA74" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round"/><rect x="14" y="28" width="6" height="9" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.8"/><rect x="29" y="29" width="5" height="8" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.8"/></svg>',
+    m_communication: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 14C8 11.8 9.8 10 12 10H28C30.2 10 32 11.8 32 14V23C32 25.2 30.2 27 28 27H17L11 32V27H12C9.8 27 8 25.2 8 23V14Z" fill="#38BDF8" stroke="#075985" stroke-width="2.1" stroke-linejoin="round"/><path d="M20 22C20 19.8 21.8 18 24 18H36C38.2 18 40 19.8 40 22V30C40 32.2 38.2 34 36 34H35V39L29 34H24C21.8 34 20 32.2 20 30V22Z" fill="#BAE6FD" stroke="#075985" stroke-width="2.1" stroke-linejoin="round"/><circle cx="26" cy="26" r="1.4" fill="#075985"/><circle cx="30" cy="26" r="1.4" fill="#075985"/><circle cx="34" cy="26" r="1.4" fill="#075985"/></svg>',
+    m_participation: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="14" r="5" fill="#84CC16" stroke="#3F6212" stroke-width="2.1"/><path d="M13 38V28C13 24.5 16 22 20 22H28C31 22 33 20 34 14L38 15C37 22 34 26 29 27V38H13Z" fill="#BEF264" stroke="#3F6212" stroke-width="2.1" stroke-linejoin="round"/><path d="M20 29L23 32L28 26" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    m_empathy: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 24L18 16L24 21L30 16L38 24L31 33L24 38L17 33L10 24Z" fill="#FDE047" stroke="#854D0E" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 24L22 28L30 20" stroke="#854D0E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    m_democracy: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 39V20" stroke="#166534" stroke-width="2.8" stroke-linecap="round"/><path d="M24 23C15 23 10 17 10 10C18 10 23 15 24 23Z" fill="#22C55E" stroke="#166534" stroke-width="2.1" stroke-linejoin="round"/><path d="M24 26C33 26 38 20 38 13C30 13 25 18 24 26Z" fill="#4ADE80" stroke="#166534" stroke-width="2.1" stroke-linejoin="round"/><path d="M13 39H35" stroke="#166534" stroke-width="2.8" stroke-linecap="round"/></svg>',
+    m_radio: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="9" y="17" width="30" height="22" rx="4" fill="#EF4444" stroke="#991B1B" stroke-width="2.2"/><path d="M14 17L32 9" stroke="#991B1B" stroke-width="2.6" stroke-linecap="round"/><circle cx="19" cy="28" r="5.5" fill="#FEE2E2" stroke="#991B1B" stroke-width="2"/><path d="M28 24H35M28 28H35M28 32H35" stroke="#FEF2F2" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    m_newspaper: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10" y="10" width="24" height="28" rx="3" fill="#F5EFE6" stroke="#5C4934" stroke-width="2.2"/><path d="M34 17H39V34C39 36.2 37.2 38 35 38H34" fill="#E7D8C3" stroke="#5C4934" stroke-width="2.2" stroke-linejoin="round"/><rect x="14" y="15" width="16" height="6" rx="1" fill="#B6A184"/><path d="M14 25H30M14 30H26" stroke="#5C4934" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    m_archiving: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="14" width="32" height="20" rx="3.5" fill="#A855F7" stroke="#581C87" stroke-width="2.2"/><circle cx="17" cy="24" r="4.5" fill="#F3E8FF" stroke="#581C87" stroke-width="2"/><circle cx="31" cy="24" r="4.5" fill="#F3E8FF" stroke="#581C87" stroke-width="2"/><path d="M17 28.5H31" stroke="#F3E8FF" stroke-width="2"/></svg>',
+    m_storytelling: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 13C14 11 20 12 24 15V37C20 34 14 33 9 35V13Z" fill="#F472B6" stroke="#9D174D" stroke-width="2.2" stroke-linejoin="round"/><path d="M39 13C34 11 28 12 24 15V37C28 34 34 33 39 35V13Z" fill="#F9A8D4" stroke="#9D174D" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 19H20M13 24H20M28 19H35M28 24H35" stroke="#831843" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    m_reporters: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M10 17H16L19 12H29L32 17H38V36H10V17Z" fill="#6366F1" stroke="#312E81" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="26" r="6.5" fill="#E0E7FF" stroke="#312E81" stroke-width="2.2"/><circle cx="24" cy="26" r="2.5" fill="#4338CA"/><circle cx="33.5" cy="21" r="1.5" fill="#FEF08A"/></svg>',
+    m_agora: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 18L24 9L40 18H8Z" fill="#14B8A6" stroke="#115E59" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 19V34M20 19V34M28 19V34M35 19V34" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/><rect x="8" y="34" width="32" height="5" rx="1.5" fill="#5EEAD4" stroke="#115E59" stroke-width="2"/></svg>',
+    m_literacy: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10" y="12" width="28" height="20" rx="2.5" fill="#3B82F6" stroke="#1E40AF" stroke-width="2.2"/><rect x="14" y="16" width="20" height="12" rx="1" fill="#DBEAFE"/><path d="M6 36H42L39 32H9L6 36Z" fill="#93C5FD" stroke="#1E40AF" stroke-width="2" stroke-linejoin="round"/><path d="M20 22L23 25L29 19" stroke="#1E40AF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    m_welfare: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 39C24 39 9 30 9 19.5C9 14.5 13 11 17.5 11C20.5 11 22.8 12.6 24 15C25.2 12.6 27.5 11 30.5 11C35 11 39 14.5 39 19.5C39 30 24 39 24 39Z" fill="#F43F5E" stroke="#9F1239" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 22H30M24 16V28" stroke="#FFE4E6" stroke-width="2.8" stroke-linecap="round"/></svg>',
+    m_revitalization: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M11 37L19 15L33 29L11 37Z" fill="#F59E0B" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/><path d="M25 13L29 9M34 18L39 16M33 26L38 29" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="11" r="2.2" fill="#EF4444"/><circle cx="39" cy="22" r="2.2" fill="#10B981"/></svg>',
+    m_localinfo: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 9C17.4 9 12 14.2 12 20.6C12 24.8 14.3 28.4 17.8 30.4L18.5 34H29.5L30.2 30.4C33.7 28.4 36 24.8 36 20.6C36 14.2 30.6 9 24 9Z" fill="#FACC15" stroke="#854D0E" stroke-width="2.2" stroke-linejoin="round"/><path d="M19 38H29" stroke="#854D0E" stroke-width="2.6" stroke-linecap="round"/><path d="M24 16V24M20 20H28" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  };
+
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+    ensureContext() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+    setMuted(m) { this.muted = m; }
+    tone(freq, duration, type = 'sine', volume = 0.08, delay = 0, endFreq) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== undefined) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+    playSelect() { this.tone(520, 0.075, 'triangle', 0.09, 0, 680); }
+    playBlocked() { this.tone(170, 0.09, 'sine', 0.05, 0, 130); }
+    playMatch(combo) {
+      const boost = Math.min(combo - 1, 6) * 25;
+      this.tone(523.25 + boost, 0.14, 'triangle', 0.09, 0);
+      this.tone(659.25 + boost, 0.14, 'triangle', 0.09, 0.055);
+      this.tone(783.99 + boost, 0.24, 'sine', 0.11, 0.11);
+    }
+    playUndo() { this.tone(440, 0.09, 'sine', 0.07, 0, 320); }
+    playShuffle() {
+      this.tone(360, 0.07, 'triangle', 0.06, 0, 480);
+      this.tone(460, 0.07, 'triangle', 0.06, 0.06, 620);
+      this.tone(580, 0.09, 'triangle', 0.06, 0.12, 520);
+    }
+    playWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+        this.tone(n, 0.28, 'triangle', 0.1, idx * 0.085);
+      });
+    }
+    playLose() {
+      this.tone(330, 0.18, 'sine', 0.08, 0, 260);
+      this.tone(240, 0.28, 'sine', 0.08, 0.16, 170);
+    }
+  }
+  const soundFX = new SoundEngine();
+
+  function gridRect(xStart, xCount, yStart, yCount, layer, xStep = 1, yStep = 1) {
+    const result = [];
+    for (let row = 0; row < yCount; row++) {
+      for (let col = 0; col < xCount; col++) {
+        result.push({ x: xStart + col * xStep, y: yStart + row * yStep, layer });
+      }
+    }
+    return result;
+  }
+
+  function getStageBoosters(stage) {
+    const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
+    if (safeStage === 1) return { undo: 5, autoMatch: 3, shuffle: 3 };
+    if (safeStage === 2) return { undo: 4, autoMatch: 3, shuffle: 3 };
+    return { undo: 3, autoMatch: 2, shuffle: 2 };
+  }
+
+  function getStageDefinition(stage) {
+    const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
+    const mediaNames = ['인턴기자', '동네통신원', '마을PD', '편집국장'];
+    const name = mediaNames[safeStage - 1];
+    if (safeStage === 1) {
+      const positions = [...gridRect(0, 6, 0, 5, 0), ...gridRect(1, 4, 1, 3, 1), { x: 2.5, y: 1, layer: 2 }, { x: 2, y: 2, layer: 2 }, { x: 3, y: 2, layer: 2 }];
+      return { stage: 1, name, subtitle: '쉬운 입문 · 15종 전체 랜덤 · 45타일', totalTiles: positions.length, cols: 6, rows: 5, maxLayer: 2, positions };
+    }
+    if (safeStage === 2) {
+      const positions = [...gridRect(0, 7, 0, 5, 0), ...gridRect(1, 5, 1, 3, 1), ...gridRect(1.5, 4, 1.5, 2, 2), { x: 2.5, y: 2, layer: 3 }, { x: 3.5, y: 2, layer: 3 }];
+      return { stage: 2, name, subtitle: '도전 · 15종 전체 랜덤 · 60타일', totalTiles: positions.length, cols: 7, rows: 5, maxLayer: 3, positions };
+    }
+    if (safeStage === 3) {
+      const positions = [...gridRect(0, 7, 0, 5, 0), ...gridRect(0.5, 6, 0.5, 4, 1), ...gridRect(1.5, 4, 1, 3, 2), ...gridRect(2.5, 2, 1.5, 2, 3)];
+      return { stage: 3, name, subtitle: '숙련 · 15종 전체 랜덤 · 75타일', totalTiles: positions.length, cols: 7, rows: 5, maxLayer: 3, positions };
+    }
+    const positions = [...gridRect(0, 7, 0, 6, 0), ...gridRect(0.5, 6, 1, 4, 1), ...gridRect(1, 5, 1.5, 3, 2), ...gridRect(2, 3, 2, 2, 3), { x: 2, y: 2.5, layer: 4 }, { x: 3, y: 2.5, layer: 4 }, { x: 4, y: 2.5, layer: 4 }];
+    return { stage: 4, name, subtitle: '최종 미션 · 15종 전체 랜덤 · 90타일', totalTiles: positions.length, cols: 7, rows: 6, maxLayer: 4, positions };
+  }
+
+  function shuffleArray(items) {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function isTileBlocked(target, allTiles) {
+    for (const other of allTiles) {
+      if (other.layer <= target.layer) continue;
+      if (Math.abs(other.x - target.x) < 0.92 && Math.abs(other.y - target.y) < 0.92) return true;
+    }
+    return false;
+  }
+
+  function generateStageTiles(stage) {
+    const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
+    const def = getStageDefinition(safeStage);
+    const totalTriplets = def.positions.length / 3;
+    const chosenSymbols = shuffleArray(MEDIA_CATALOG).map((m) => m.id);
+    const tripletSymbols = [];
+    for (let t = 0; t < totalTriplets; t++) {
+      tripletSymbols.push(chosenSymbols[t % chosenSymbols.length]);
+    }
+    const orderedTriplets = shuffleArray(tripletSymbols);
+    const sortedPositions = [...def.positions].sort((a, b) => a.layer - b.layer || a.y - b.y || a.x - b.x);
+
+    let remaining = sortedPositions.map((pos, idx) => ({ ...pos, idx }));
+    const assignedSymbols = new Array(sortedPositions.length);
+
+    for (const sym of orderedTriplets) {
+      const open = remaining.filter((p) => !isTileBlocked(p, remaining));
+      let pool = open.length >= 3 ? open : [...remaining].sort((a, b) => b.layer - a.layer);
+
+      if (safeStage === 1 && open.length >= 6) {
+        const sortedOpen = [...open].sort((a, b) => b.layer - a.layer);
+        pool = sortedOpen.slice(0, Math.min(sortedOpen.length, 12));
+      }
+
+      const picked = shuffleArray(pool).slice(0, 3);
+      for (const pos of picked) {
+        assignedSymbols[pos.idx] = sym;
+      }
+      const pickedSet = new Set(picked.map((p) => p.idx));
+      remaining = remaining.filter((p) => !pickedSet.has(p.idx));
+    }
+
+    return sortedPositions.map((pos, idx) => ({
+      uid: `s${safeStage}-t${idx}-${Math.random().toString(36).slice(2, 7)}`,
+      symbol: assignedSymbols[idx],
+      x: pos.x,
+      y: pos.y,
+      layer: pos.layer,
+    }));
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function formatDuration(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function formatDateLabel(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  // Persistent storage helpers
+  function loadNumber(key, fallback = 0) {
+    try { return Number(localStorage.getItem(key) || fallback) || 0; } catch { return fallback; }
+  }
+  function saveNumber(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch {}
+  }
+  function loadDiscovered() {
+    try {
+      const raw = localStorage.getItem(STORAGE_DISCOVERED);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      return new Set(Array.isArray(parsed) ? parsed.filter((id) => id in TILE_META_MAP) : []);
+    } catch { return new Set(); }
+  }
+  function loadHallOfFame() {
+    try {
+      const raw = localStorage.getItem(STORAGE_HALL_OF_FAME);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed
+            .filter((e) => e && typeof e.nickname === 'string' && typeof e.completions === 'number' && e.completions >= 1)
+            .sort((a, b) => (b.completions - a.completions) || (b.bestScore - a.bestScore) || (b.maxCombo - a.maxCombo))
+            .slice(0, 30)
+        : [];
+    } catch { return []; }
+  }
+
+  // State
+  const state = {
+    gameState: 'TITLE_MENU',
+    selectedStartStage: 1,
+    stage: 1,
+    boardTiles: generateStageTiles(1),
+    tray: [],
+    history: [],
+    score: 0,
+    bestScore: loadNumber(STORAGE_BEST_SCORE, 0),
+    clearedStages: loadNumber(STORAGE_CLEARED_STAGES, 0),
+    discoveredSymbols: loadDiscovered(),
+    stageMatchedSymbols: new Set(),
+    lastMatchedSymbol: null,
+    inspectedTile: null,
+    glossaryOpen: false,
+    glossaryFilter: 'all',
+    hallOfFameOpen: false,
+    hallOfFame: loadHallOfFame(),
+    runRegistered: false,
+    lastRegisteredId: null,
+    combo: 0,
+    maxCombo: 0,
+    elapsedSeconds: 0,
+    undoLeft: 5,
+    autoMatchLeft: 3,
+    shuffleLeft: 3,
+    muted: false,
+    toasts: [],
+    trayShake: false,
+    highlightedUids: new Set(),
+    isResolving: false,
+    lastMatchTime: 0,
+    timers: [],
+  };
+
+  // DOM refs
+  const dom = {
+    brandBtn: document.getElementById('brand-title-btn'),
+    stageBadge: document.getElementById('hud-stage-badge'),
+    remaining: document.getElementById('hud-remaining'),
+    score: document.getElementById('hud-score'),
+    comboWrap: document.getElementById('hud-combo-wrap'),
+    comboText: document.getElementById('hud-combo-text'),
+    discoveredCount: document.getElementById('hud-discovered-count'),
+    btnHof: document.getElementById('btn-hof'),
+    btnGlossary: document.getElementById('btn-glossary'),
+    btnMute: document.getElementById('btn-mute'),
+    btnRestart: document.getElementById('btn-restart'),
+    btnPause: document.getElementById('btn-pause'),
+    boardFrame: document.getElementById('board-frame'),
+    boardStage: document.getElementById('board-stage'),
+    insightStrip: document.getElementById('insight-strip'),
+    toastStack: document.getElementById('toast-stack'),
+    trayCount: document.getElementById('tray-count'),
+    trayStatusMsg: document.getElementById('tray-status-msg'),
+    trayRack: document.getElementById('tray-rack'),
+    trayGrid: document.getElementById('tray-grid'),
+    btnUndo: document.getElementById('btn-undo'),
+    btnAuto: document.getElementById('btn-auto'),
+    btnShuffle: document.getElementById('btn-shuffle'),
+    countUndo: document.getElementById('count-undo'),
+    countAuto: document.getElementById('count-auto'),
+    countShuffle: document.getElementById('count-shuffle'),
+    modalBackdrop: document.getElementById('game-modal-backdrop'),
+    modalCard: document.getElementById('game-modal-card'),
+    glossaryBackdrop: document.getElementById('glossary-backdrop'),
+    glossarySub: document.getElementById('glossary-sub'),
+    glossaryTabs: document.getElementById('glossary-tabs'),
+    glossaryBody: document.getElementById('glossary-body'),
+    glossaryClose: document.getElementById('glossary-close'),
+    hofBackdrop: document.getElementById('hof-backdrop'),
+    hofBody: document.getElementById('hof-body'),
+    hofClose: document.getElementById('hof-close'),
+  };
+
+  function clearAllTimers() {
+    for (const id of state.timers) clearTimeout(id);
+    state.timers = [];
+  }
+  function schedule(fn, ms) {
+    const id = setTimeout(() => {
+      state.timers = state.timers.filter((t) => t !== id);
+      fn();
+    }, ms);
+    state.timers.push(id);
+  }
+
+  function updateScore(delta) {
+    state.score += delta;
+    if (state.score > state.bestScore) {
+      state.bestScore = state.score;
+      saveNumber(STORAGE_BEST_SCORE, state.bestScore);
+    }
+  }
+
+  function recordDiscoveredSymbol(sym) {
+    state.lastMatchedSymbol = sym;
+    state.stageMatchedSymbols.add(sym);
+    if (!state.discoveredSymbols.has(sym)) {
+      state.discoveredSymbols.add(sym);
+      try {
+        localStorage.setItem(STORAGE_DISCOVERED, JSON.stringify(Array.from(state.discoveredSymbols)));
+      } catch {}
+    }
+  }
+
+  function addToast(text, subtext, tone = 'emerald') {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    state.toasts = [...state.toasts.slice(-1), { id, text, subtext, tone }];
+    renderToasts();
+    schedule(() => {
+      state.toasts = state.toasts.filter((t) => t.id !== id);
+      renderToasts();
+    }, 1200);
+  }
+
+  function renderToasts() {
+    dom.toastStack.innerHTML = state.toasts.map((t) => `
+      <div class="toast-item ${t.tone}">
+        <span class="toast-score tabular-nums">${escapeHtml(t.text)}</span>
+        ${t.subtext ? `<span class="toast-sub">${escapeHtml(t.subtext)}</span>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function registerHallOfFame(nickname) {
+    const trimmed = nickname.trim().slice(0, 12);
+    if (!trimmed || state.stage < MAX_STAGE || state.runRegistered || state.score <= 0) return;
+
+    const nowIso = new Date().toISOString();
+    const existing = state.hallOfFame.find((e) => e.nickname === trimmed);
+    const targetId = existing ? existing.id : `hof-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    let nextList;
+    if (existing) {
+      nextList = state.hallOfFame.map((e) =>
+        e.id === existing.id
+          ? {
+              ...e,
+              completions: e.completions + 1,
+              bestScore: Math.max(e.bestScore, state.score),
+              lastScore: state.score,
+              maxCombo: Math.max(e.maxCombo, state.maxCombo),
+              updatedAt: nowIso,
+            }
+          : e
+      );
+    } else {
+      nextList = [
+        ...state.hallOfFame,
+        {
+          id: targetId,
+          nickname: trimmed,
+          completions: 1,
+          bestScore: state.score,
+          lastScore: state.score,
+          maxCombo: state.maxCombo,
+          updatedAt: nowIso,
+        },
+      ];
+    }
+
+    state.hallOfFame = nextList
+      .sort((a, b) => (b.completions - a.completions) || (b.bestScore - a.bestScore) || (b.maxCombo - a.maxCombo))
+      .slice(0, 30);
+    try { localStorage.setItem(STORAGE_HALL_OF_FAME, JSON.stringify(state.hallOfFame)); } catch {}
+    state.lastRegisteredId = targetId;
+    state.runRegistered = true;
+    renderGameModal();
+  }
+
+  function loadStage(targetStage, resetScore) {
+    const safeTarget = Math.min(Math.max(1, targetStage), MAX_STAGE);
+    const boosters = getStageBoosters(safeTarget);
+    clearAllTimers();
+    state.isResolving = false;
+    state.stage = safeTarget;
+    state.boardTiles = generateStageTiles(safeTarget);
+    state.tray = [];
+    state.history = [];
+    state.combo = 0;
+    state.elapsedSeconds = 0;
+    state.undoLeft = boosters.undo;
+    state.autoMatchLeft = boosters.autoMatch;
+    state.shuffleLeft = boosters.shuffle;
+    state.highlightedUids = new Set();
+    state.toasts = [];
+    state.trayShake = false;
+    state.inspectedTile = null;
+    state.lastMatchedSymbol = null;
+    state.stageMatchedSymbols = new Set();
+    state.lastMatchTime = 0;
+    state.runRegistered = false;
+    if (resetScore) {
+      state.score = 0;
+      state.maxCombo = 0;
+      state.lastRegisteredId = null;
+    }
+    state.gameState = 'PLAYING';
+    renderAll();
+  }
+
+  function handleStageWin(boosterBonus) {
+    soundFX.playWin();
+    updateScore(boosterBonus);
+    state.clearedStages = Math.min(MAX_STAGE, Math.max(state.clearedStages, state.stage));
+    saveNumber(STORAGE_CLEARED_STAGES, state.clearedStages);
+    state.gameState = 'ROUND_SUMMARY';
+    renderAll();
+  }
+
+  function computeTileSize(def) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (IS_EMBED) {
+      const hPad = w < 460 ? 28 : 40;
+      const vRes = h < 620 ? 245 : 285;
+      const availW = Math.max(240, w - hPad);
+      const availH = Math.max(190, h - vRes);
+      const maxW = Math.floor(availW / def.cols);
+      const maxH = Math.floor(availH / (def.rows + 0.35));
+      return Math.max(36, Math.min(62, maxW, maxH));
+    }
+    const hPad = w < 640 ? 36 : 96;
+    const vRes = h < 740 ? 325 : 375;
+    const availW = Math.max(260, w - hPad);
+    const availH = Math.max(210, h - vRes);
+    const maxW = Math.floor(availW / def.cols);
+    const maxH = Math.floor(availH / (def.rows + 0.35));
+    return Math.max(44, Math.min(76, maxW, maxH));
+  }
+
+  function renderHud() {
+    const def = getStageDefinition(state.stage);
+    dom.stageBadge.textContent = `${state.stage}단계 · ${def.name}`;
+    dom.remaining.textContent = String(state.boardTiles.length);
+    dom.score.textContent = state.score.toLocaleString();
+    if (state.combo >= 2) {
+      dom.comboWrap.hidden = false;
+      dom.comboText.textContent = `${state.combo}연속 콤보`;
+    } else {
+      dom.comboWrap.hidden = true;
+    }
+    const discoveredCount = MEDIA_CATALOG.filter((m) => state.discoveredSymbols.has(m.id)).length;
+    dom.discoveredCount.textContent = `${discoveredCount}/15`;
+    dom.btnMute.setAttribute('aria-label', state.muted ? '소리 켜기' : '소리 끄기');
+    dom.btnMute.title = state.muted ? '소리 켜기' : '소리 끄기';
+    dom.btnMute.innerHTML = state.muted
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  }
+
+  function renderInsight() {
+    const sym = state.inspectedTile ? state.inspectedTile.symbol : state.lastMatchedSymbol;
+    if (!sym) {
+      dom.insightStrip.innerHTML = '<p class="insight-placeholder">타일을 올리거나 3개를 모으면 블록의 캐치프레이즈가 여기에 표시됩니다.</p>';
+      return;
+    }
+    const meta = TILE_META_MAP[sym];
+    const prefix = state.inspectedTile ? '미리보기' : '모은 가치';
+    dom.insightStrip.innerHTML = `
+      <p>
+        <span class="insight-prefix">${prefix} · ${escapeHtml(meta.categoryName)}</span>
+        <span class="insight-sep" aria-hidden="true">/</span>
+        <strong class="insight-name">${escapeHtml(meta.label)}</strong>
+        <span class="insight-sep" aria-hidden="true">—</span>
+        <span class="insight-msg">${escapeHtml(meta.matchMessage)}</span>
+      </p>
+    `;
+  }
+
+  function renderBoard() {
+    const def = getStageDefinition(state.stage);
+    const tileSizePx = computeTileSize(def);
+    const boardWidthPx = def.cols * tileSizePx;
+    const boardHeightPx = def.rows * tileSizePx;
+    const topLayerLift = def.maxLayer * 4;
+    const framePad = IS_EMBED ? 22 : 36;
+
+    dom.boardFrame.style.width = `${boardWidthPx + framePad}px`;
+    dom.boardFrame.style.height = `${boardHeightPx + topLayerLift + framePad}px`;
+    dom.boardStage.style.width = `${boardWidthPx}px`;
+    dom.boardStage.style.height = `${boardHeightPx}px`;
+    dom.boardStage.style.marginTop = `${Math.round(topLayerLift * 0.5)}px`;
+
+    const frag = document.createDocumentFragment();
+    for (const tile of state.boardTiles) {
+      const blocked = isTileBlocked(tile, state.boardTiles);
+      const highlighted = state.highlightedUids.has(tile.uid);
+      const meta = TILE_META_MAP[tile.symbol];
+      const layerLiftPx = tile.layer * 4;
+      const left = tile.x * tileSizePx;
+      const top = tile.y * tileSizePx - layerLiftPx;
+      const hasTwoLines = Boolean(meta.shortLines);
+      const iconSize = Math.round(tileSizePx * (hasTwoLines ? 0.42 : 0.48));
+      const isLongSingle = !hasTwoLines && meta.label.length >= 4;
+      const fontSizePx = hasTwoLines
+        ? (tileSizePx >= 64 ? 9.5 : tileSizePx >= 52 ? 8.5 : tileSizePx >= 42 ? 7.5 : 6.8)
+        : (tileSizePx >= 64 ? (isLongSingle ? 10.5 : 12) : tileSizePx >= 52 ? (isLongSingle ? 9.5 : 11) : tileSizePx >= 42 ? (isLongSingle ? 8.5 : 9.5) : (isLongSingle ? 7.5 : 8.5));
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `board-tile ${blocked ? 'blocked' : 'open'}${highlighted ? ' highlighted' : ''}`;
+      btn.setAttribute('aria-label', `${meta.label} (${meta.categoryName})${blocked ? ' — 가려짐' : ''}`);
+      btn.setAttribute('aria-disabled', String(blocked));
+      btn.style.left = `${left}px`;
+      btn.style.top = `${top}px`;
+      btn.style.width = `${tileSizePx - 3}px`;
+      btn.style.height = `${tileSizePx - 1}px`;
+      btn.style.zIndex = String(tile.layer * 100 + Math.round(tile.y * 10));
+
+      const labelHtml = meta.shortLines
+        ? `<span>${escapeHtml(meta.shortLines[0])}</span><span>${escapeHtml(meta.shortLines[1])}</span>`
+        : escapeHtml(meta.label);
+
+      const shellStyle = blocked
+        ? ''
+        : highlighted
+          ? ''
+          : `background:${meta.jewelSurface};border-top-color:rgba(255,255,255,0.92);border-left-color:${meta.jewelBorder};border-right-color:${meta.jewelBorder};border-bottom-color:${meta.jewelLip};box-shadow:0 6px 14px rgba(0,0,0,0.36), 0 3px 10px ${meta.jewelGlow};`;
+
+      const innerStyle = blocked
+        ? 'background:rgba(0,0,0,0.03);border-color:rgba(0,0,0,0.08);box-shadow:none;'
+        : `background:${meta.jewelInner};border-color:${meta.jewelBorder};`;
+
+      btn.innerHTML = `
+        <span class="tile-shell" style="${shellStyle}">
+          <span class="tile-inner" style="${innerStyle}">
+            ${!blocked ? '<span class="tile-facet" aria-hidden="true"></span>' : ''}
+            <span class="tile-icon" style="width:${iconSize}px;height:${iconSize}px;">${TILE_SVG[tile.symbol]}</span>
+            <span class="tile-label" style="font-size:${fontSizePx}px;color:${blocked ? '#57534E' : meta.labelColor};">${labelHtml}</span>
+          </span>
+        </span>
+      `;
+
+      btn.addEventListener('click', () => handleTileSelect(tile));
+      btn.addEventListener('mouseenter', () => {
+        if (!blocked) { state.inspectedTile = tile; renderInsight(); }
+      });
+      btn.addEventListener('mouseleave', () => { state.inspectedTile = null; renderInsight(); });
+      btn.addEventListener('focus', () => {
+        if (!blocked) { state.inspectedTile = tile; renderInsight(); }
+      });
+      btn.addEventListener('blur', () => { state.inspectedTile = null; renderInsight(); });
+      frag.appendChild(btn);
+    }
+    dom.boardStage.replaceChildren(frag);
+  }
+
+  function renderTray() {
+    const isDanger = state.tray.length >= MAX_TRAY_SLOTS - 1 && !state.tray.some((t) => t.matching);
+    dom.trayCount.textContent = `보관함 ${state.tray.length} / ${MAX_TRAY_SLOTS}칸`;
+    if (isDanger) {
+      dom.trayStatusMsg.className = 'tray-danger';
+      dom.trayStatusMsg.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>빈 칸 ${MAX_TRAY_SLOTS - state.tray.length}개 남음 · 주의</span>`;
+    } else {
+      dom.trayStatusMsg.className = 'tray-hint';
+      dom.trayStatusMsg.textContent = '같은 키워드 3개가 모이면 사라집니다';
+    }
+    dom.trayRack.className = `tray-rack${state.trayShake ? ' shake' : ''}${isDanger ? ' danger' : ''}`;
+
+    const isSm = window.innerWidth >= 640 && !IS_EMBED;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < MAX_TRAY_SLOTS; i++) {
+      const item = state.tray[i] || null;
+      const slot = document.createElement('div');
+      slot.className = `tray-slot${item ? ' filled' : (i === MAX_TRAY_SLOTS - 1 && isDanger ? ' last-danger' : '')}`;
+      if (item) {
+        const meta = TILE_META_MAP[item.symbol];
+        const hasTwo = Boolean(meta.shortLines);
+        const isLongSingle = !hasTwo && meta.label.length >= 4;
+        const fontPx = hasTwo ? (isSm ? 8.5 : 7) : isLongSingle ? (isSm ? 9.5 : 7.5) : (isSm ? 10.5 : 8.5);
+        const iconPct = hasTwo ? '45%' : '52%';
+        const labelHtml = meta.shortLines
+          ? `<span>${escapeHtml(meta.shortLines[0])}</span><span>${escapeHtml(meta.shortLines[1])}</span>`
+          : escapeHtml(meta.label);
+
+        const outerStyle = item.matching
+          ? ''
+          : `background:${meta.jewelSurface};border-top-color:rgba(255,255,255,0.92);border-left-color:${meta.jewelBorder};border-right-color:${meta.jewelBorder};border-bottom-color:${meta.jewelLip};box-shadow:0 4px 10px rgba(0,0,0,0.3), 0 2px 8px ${meta.jewelGlow};`;
+        const innerStyle = item.matching
+          ? 'background:#D1FAE5;border-color:#6EE7B7;'
+          : `background:${meta.jewelInner};border-color:${meta.jewelBorder};`;
+
+        slot.innerHTML = `
+          <div class="tray-tile${item.matching ? ' matching' : ''}" style="${outerStyle}" title="${escapeHtml(meta.label)} — ${escapeHtml(meta.matchMessage)}">
+            <div class="tray-tile-inner" style="${innerStyle}">
+              ${!item.matching ? '<span class="tile-facet" aria-hidden="true"></span>' : ''}
+              <span class="tile-icon" style="width:${iconPct};height:${iconPct};">${TILE_SVG[item.symbol]}</span>
+              <span class="tray-tile-label" style="font-size:${fontPx}px;color:${meta.labelColor};">${labelHtml}</span>
+            </div>
+          </div>
+        `;
+      }
+      frag.appendChild(slot);
+    }
+    dom.trayGrid.replaceChildren(frag);
+  }
+
+  function renderBoosters() {
+    dom.countUndo.textContent = `(${state.undoLeft})`;
+    dom.countAuto.textContent = `(${state.autoMatchLeft})`;
+    dom.countShuffle.textContent = `(${state.shuffleLeft})`;
+    dom.btnUndo.disabled = state.undoLeft <= 0 || state.history.length === 0 || state.isResolving;
+    dom.btnAuto.disabled = state.autoMatchLeft <= 0 || state.boardTiles.length === 0 || state.isResolving;
+    dom.btnShuffle.disabled = state.shuffleLeft <= 0 || state.boardTiles.length === 0 || state.isResolving;
+  }
+
+  function renderHofBoxHtml() {
+    if (state.stage < MAX_STAGE || state.score <= 0) return '';
+    const isReg = state.runRegistered;
+    const registeredEntry = state.lastRegisteredId
+      ? state.hallOfFame.find((e) => e.id === state.lastRegisteredId)
+      : null;
+    const top3 = state.hallOfFame.slice(0, 3);
+    return `
+      <div class="hof-box win" style="border-color:rgba(251,191,36,0.45);">
+        <div class="hof-box-head">
+          <div class="hof-box-title">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span>명예의 전당 등록 (미션 완료 전용)</span>
+          </div>
+          <button type="button" id="hof-inline-open" class="hof-link-btn">전체 순위 (${state.hallOfFame.length})</button>
+        </div>
+        ${!isReg ? `
+          <form id="hof-register-form">
+            <p class="hof-form-desc">4단계 미션을 완수했습니다! 닉네임을 등록하면 미션 완료 횟수가 기록됩니다. (기존 닉네임을 입력하면 완료 횟수가 1회 추가됩니다)</p>
+            <div class="hof-input-row">
+              <input type="text" id="hof-nickname-input" class="hof-input" maxlength="12" placeholder="닉네임 입력 (최대 12자)" aria-label="명예의 전당 닉네임">
+              <button type="submit" class="hof-submit">등록하기</button>
+            </div>
+            <p id="hof-form-error" class="hof-error" hidden></p>
+          </form>
+        ` : `
+          <div class="hof-done">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>${registeredEntry ? `${escapeHtml(registeredEntry.nickname)}님 · 누적 ${registeredEntry.completions}회 미션 완료로 등록되었습니다! (${state.score.toLocaleString()}점)` : '명예의 전당에 등록되었습니다!'}</span>
+          </div>
+          ${top3.length > 0 ? `
+            <div class="hof-top3">
+              ${top3.map((entry, idx) => `
+                <div class="hof-top3-row ${entry.id === state.lastRegisteredId ? 'mine' : ''}">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                    <strong style="color:#FCD34D;">${idx + 1}위</strong>
+                    <span style="font-weight:600;color:#FAF7F0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(entry.nickname)}</span>
+                    <span style="font-size:11px;opacity:0.8;">최고 ${entry.bestScore.toLocaleString()}점</span>
+                  </div>
+                  <strong class="tabular-nums" style="color:#FCD34D;flex-shrink:0;">${entry.completions}회 완료</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `}
+      </div>
+    `;
+  }
+
+  function renderGameModal() {
+    if (state.gameState === 'PLAYING') {
+      dom.modalBackdrop.hidden = true;
+      return;
+    }
+    dom.modalBackdrop.hidden = false;
+    const discoveredCount = MEDIA_CATALOG.filter((m) => state.discoveredSymbols.has(m.id)).length;
+
+    if (state.gameState === 'TITLE_MENU') {
+      dom.modalCard.className = 'modal-card wide title-card';
+      const previewKeys = ['m_community', 'm_radio', 'm_democracy'];
+      const selectedDef = getStageDefinition(state.selectedStartStage);
+      dom.modalCard.innerHTML = `
+        <div class="preview-trio">
+          ${previewKeys.map((sym, idx) => {
+            const m = TILE_META_MAP[sym];
+            const txt = m.shortLines ? m.shortLines.join('') : m.label;
+            return `
+              <div class="preview-tile${idx === 1 ? ' lifted' : ''}" style="background:${m.jewelSurface};border-left-color:${m.jewelBorder};border-right-color:${m.jewelBorder};border-bottom-color:${m.jewelLip};box-shadow:0 8px 18px rgba(0,0,0,0.38), 0 2px 10px ${m.jewelGlow};">
+                <div class="preview-tile-inner" style="background:${m.jewelInner};border-color:${m.jewelBorder};">
+                  <span class="tile-facet" aria-hidden="true"></span>
+                  ${TILE_SVG[sym]}
+                  <span class="preview-tile-label" style="color:${m.labelColor}">${escapeHtml(txt)}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <h1 class="title-heading">톡톡! 마을미디어 (마미블록)</h1>
+        <p class="title-sub">인턴기자부터 편집국장까지, 보석 같은 마을미디어의 15가지 가치를 모으는 퍼즐</p>
+        <p class="title-progress tabular-nums">수집한 가치 ${discoveredCount} / 15${state.bestScore > 0 ? ` · 최고 점수 ${state.bestScore.toLocaleString()}점 · 최고 ${Math.min(state.clearedStages, MAX_STAGE)}단계` : ''}</p>
+        <div class="rules-grid">
+          <div>
+            <div class="rule-title amber">01. 열린 보석 블록 선택</div>
+            <p class="rule-body">위에 덮인 블록이 없는 밝은 보석 블록을 클릭해 보관함에 담습니다.</p>
+          </div>
+          <div>
+            <div class="rule-title emerald">02. 3개 모아 가치 발견</div>
+            <p class="rule-body">같은 키워드 3개가 모이면 블록이 사라지고 캐치프레이즈가 표시됩니다.</p>
+          </div>
+          <div>
+            <div class="rule-title rose">03. 4단계 미션 완수</div>
+            <p class="rule-body">4단계 편집국장까지 완수하면 명예의 전당에 닉네임을 남길 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="stage-section">
+          <div class="stage-head">
+            <span>시작 스테이지 선택</span>
+            <span id="selected-stage-sub">${escapeHtml(selectedDef.subtitle)}</span>
+          </div>
+          <div class="stage-grid">
+            ${[1, 2, 3, 4].map((st) => {
+              const def = getStageDefinition(st);
+              return `
+                <button type="button" class="stage-opt${state.selectedStartStage === st ? ' active' : ''}" data-start-stage="${st}">
+                  <div class="stage-opt-num tabular-nums">${st}단계</div>
+                  <div class="stage-opt-name">${escapeHtml(def.name)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div class="title-cta-row">
+          <button type="button" id="modal-open-glossary" class="btn-secondary">도감 (${discoveredCount}/15)</button>
+          <button type="button" id="modal-open-hof" class="btn-secondary">명예의 전당</button>
+          <button type="button" id="modal-start-btn" class="btn-primary">▶ 게임 시작하기</button>
+        </div>
+        <div class="title-back-row">
+          <a href="/" class="title-back-link">← 마을이야기TV(마이TV) 홈으로 돌아가기</a>
+        </div>
+      `;
+
+      dom.modalCard.querySelectorAll('[data-start-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedStartStage = Number(btn.getAttribute('data-start-stage'));
+          renderGameModal();
+        });
+      });
+      dom.modalCard.querySelector('#modal-open-glossary').addEventListener('click', openGlossary);
+      dom.modalCard.querySelector('#modal-open-hof').addEventListener('click', openHallOfFame);
+      dom.modalCard.querySelector('#modal-start-btn').addEventListener('click', () => loadStage(state.selectedStartStage, true));
+      return;
+    }
+
+    if (state.gameState === 'PAUSED') {
+      const def = getStageDefinition(state.stage);
+      dom.modalCard.className = 'modal-card pause-card';
+      dom.modalCard.innerHTML = `
+        <h2 class="title-heading" style="font-size:24px;">일시 정지</h2>
+        <p class="title-sub tabular-nums">${state.stage}단계 · ${escapeHtml(def.name)} · ${state.score.toLocaleString()}점</p>
+        <div style="margin-top:24px;display:flex;flex-direction:column;gap:10px;">
+          <button type="button" id="modal-resume-btn" class="btn-primary">▶ 계속하기</button>
+          <button type="button" id="modal-restart-btn" class="btn-secondary">현재 스테이지 다시 시작</button>
+          <button type="button" id="modal-title-btn" class="btn-ghost">메인 화면으로</button>
+        </div>
+      `;
+      dom.modalCard.querySelector('#modal-resume-btn').addEventListener('click', () => { state.gameState = 'PLAYING'; renderGameModal(); });
+      dom.modalCard.querySelector('#modal-restart-btn').addEventListener('click', () => loadStage(state.stage, false));
+      dom.modalCard.querySelector('#modal-title-btn').addEventListener('click', () => { state.gameState = 'TITLE_MENU'; renderGameModal(); });
+      return;
+    }
+
+    if (state.gameState === 'ROUND_SUMMARY') {
+      const def = getStageDefinition(state.stage);
+      const isFinal = state.stage >= MAX_STAGE;
+      const nextDef = !isFinal ? getStageDefinition(state.stage + 1) : null;
+      dom.modalCard.className = 'modal-card summary-card';
+      dom.modalCard.style.borderColor = isFinal ? 'rgba(251, 191, 36, 0.55)' : 'rgba(16, 185, 129, 0.4)';
+      dom.modalCard.innerHTML = `
+        <div class="modal-icon-badge win" style="${isFinal ? 'background:rgba(251,191,36,0.2);color:#FCD34D;' : ''}">
+          ${isFinal
+            ? '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>'}
+        </div>
+        <h2 class="title-heading" style="font-size:26px;">${isFinal ? '축하합니다! 모든 미션 완료!' : `${state.stage}단계(${escapeHtml(def.name)}) 클리어!`}</h2>
+        <p class="title-sub">${isFinal ? '인턴기자부터 편집국장까지 4단계 미션을 모두 완수했습니다! 아래에 닉네임을 남겨 명예의 전당에 이름을 올려보세요.' : `이번 단계에서 마을미디어 가치 ${state.stageMatchedSymbols.size}종을 모두 모았습니다.`}</p>
+        <div class="stats-grid-3 tabular-nums">
+          <div><div class="stat-label">누적 점수</div><div class="stat-val" style="color:#FCD34D;">${state.score.toLocaleString()}</div></div>
+          <div><div class="stat-label">최대 콤보</div><div class="stat-val" style="color:#6EE7B7;">${state.maxCombo}연속</div></div>
+          <div><div class="stat-label">소요 시간</div><div class="stat-val">${formatDuration(state.elapsedSeconds)}</div></div>
+        </div>
+        ${isFinal ? renderHofBoxHtml() : ''}
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+          ${!isFinal && nextDef
+            ? `<button type="button" id="modal-next-btn" class="btn-emerald">${state.stage + 1}단계(${escapeHtml(nextDef.name)}) 도전하기</button>`
+            : `<button type="button" id="modal-next-btn" class="btn-emerald">1단계부터 다시 도전하기</button>`}
+          <button type="button" id="modal-glossary-btn" class="btn-secondary">모은 가치 도감 보기 (${discoveredCount}/15)</button>
+          <button type="button" id="modal-title-btn" class="btn-ghost">메인 화면으로</button>
+        </div>
+      `;
+      bindHofBoxEvents();
+      dom.modalCard.querySelector('#modal-next-btn').addEventListener('click', () => {
+        if (isFinal) loadStage(1, true);
+        else loadStage(state.stage + 1, false);
+      });
+      dom.modalCard.querySelector('#modal-glossary-btn').addEventListener('click', openGlossary);
+      dom.modalCard.querySelector('#modal-title-btn').addEventListener('click', () => { state.gameState = 'TITLE_MENU'; renderGameModal(); });
+      return;
+    }
+
+    const curDef = getStageDefinition(state.stage);
+    dom.modalCard.className = 'modal-card gameover-card';
+    dom.modalCard.style.borderColor = '';
+    dom.modalCard.innerHTML = `
+      <div class="modal-icon-badge lose">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <h2 class="title-heading" style="font-size:26px;">보관함이 가득 찼어요</h2>
+      <p class="title-sub" style="color:#CBB5B8;">7칸이 모두 채워져 더 이상 타일을 놓을 공간이 없습니다.</p>
+      <div class="stats-grid-2 tabular-nums">
+        <div><div class="stat-label lose">최종 점수</div><div class="stat-val" style="color:#FCD34D;">${state.score.toLocaleString()}점</div></div>
+        <div><div class="stat-label lose">도달 스테이지</div><div class="stat-val">${state.stage}단계 · ${escapeHtml(curDef.name)}</div></div>
+      </div>
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+        <button type="button" id="modal-retry-btn" class="btn-primary">다시 도전하기</button>
+        <button type="button" id="modal-open-hof-gameover" class="btn-secondary">명예의 전당 보기 (${state.hallOfFame.length})</button>
+        <button type="button" id="modal-title-btn" class="btn-ghost">메인 화면으로</button>
+      </div>
+    `;
+    dom.modalCard.querySelector('#modal-retry-btn').addEventListener('click', () => loadStage(state.stage, false));
+    dom.modalCard.querySelector('#modal-open-hof-gameover').addEventListener('click', openHallOfFame);
+    dom.modalCard.querySelector('#modal-title-btn').addEventListener('click', () => { state.gameState = 'TITLE_MENU'; renderGameModal(); });
+  }
+
+  function bindHofBoxEvents() {
+    const inlineBtn = dom.modalCard.querySelector('#hof-inline-open');
+    if (inlineBtn) inlineBtn.addEventListener('click', openHallOfFame);
+    const form = dom.modalCard.querySelector('#hof-register-form');
+    if (form) {
+      const input = dom.modalCard.querySelector('#hof-nickname-input');
+      const err = dom.modalCard.querySelector('#hof-form-error');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (!val) {
+          err.textContent = '닉네임을 입력해 주세요.';
+          err.hidden = false;
+          return;
+        }
+        registerHallOfFame(val);
+      });
+    }
+  }
+
+  function openGlossary() {
+    state.glossaryOpen = true;
+    renderGlossary();
+    dom.glossaryBackdrop.hidden = false;
+  }
+  function closeGlossary() {
+    state.glossaryOpen = false;
+    dom.glossaryBackdrop.hidden = true;
+  }
+  function renderGlossary() {
+    const discoveredCount = MEDIA_CATALOG.filter((m) => state.discoveredSymbols.has(m.id)).length;
+    dom.glossarySub.textContent = `게임을 플레이하며 3개씩 매치하면 가치가 기록됩니다 · 수집 현황 ${discoveredCount} / 15`;
+
+    const tabs = [
+      { key: 'all', label: '전체 (15)' },
+      { key: 'value', label: '핵심 가치 (5)' },
+      { key: 'activity', label: '활동 및 기록 (5)' },
+      { key: 'goal', label: '확장·사회적 가치 (5)' },
+    ];
+    dom.glossaryTabs.innerHTML = tabs.map((t) => `
+      <button type="button" class="sheet-tab${state.glossaryFilter === t.key ? ' active' : ''}" data-filter="${t.key}">${t.label}</button>
+    `).join('');
+    dom.glossaryTabs.querySelectorAll('[data-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.glossaryFilter = b.getAttribute('data-filter');
+        renderGlossary();
+      });
+    });
+
+    const filtered = state.glossaryFilter === 'all' ? MEDIA_CATALOG : MEDIA_CATALOG.filter((m) => m.category === state.glossaryFilter);
+    dom.glossaryBody.innerHTML = `
+      <div class="glossary-grid">
+        ${filtered.map((item) => {
+          const ok = state.discoveredSymbols.has(item.id);
+          return `
+            <div class="glossary-card${ok ? ' collected' : ''}">
+              <div class="glossary-icon" style="background:${item.jewelSurface};border-top:1px solid rgba(255,255,255,0.85);border-left:1px solid ${item.jewelBorder};border-right:1px solid ${item.jewelBorder};border-bottom:3px solid ${item.jewelLip};box-shadow:0 4px 10px ${item.jewelGlow};">
+                <div class="glossary-icon-inner" style="background:${item.jewelInner};border-color:${item.jewelBorder};">
+                  <span class="tile-facet" aria-hidden="true"></span>
+                  ${TILE_SVG[item.id]}
+                </div>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div class="glossary-card-head">
+                  <span class="glossary-label">${escapeHtml(item.label)}</span>
+                  ${ok ? '<span class="glossary-status ok">수집됨</span>' : '<span class="glossary-status">미수집</span>'}
+                </div>
+                <div class="glossary-cat">${escapeHtml(item.categoryName)}</div>
+                <p class="glossary-msg">${escapeHtml(item.matchMessage)}</p>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function openHallOfFame() {
+    state.hallOfFameOpen = true;
+    renderHallOfFame();
+    dom.hofBackdrop.hidden = false;
+  }
+  function closeHallOfFame() {
+    state.hallOfFameOpen = false;
+    dom.hofBackdrop.hidden = true;
+  }
+  function renderHallOfFame() {
+    if (state.hallOfFame.length === 0) {
+      dom.hofBody.innerHTML = `
+        <div class="hof-empty">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#5B8373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg>
+          <p style="margin:12px 0 0;font-size:14px;font-weight:600;color:#E5EFE9;">아직 미션을 완료한 명예 기자단이 없습니다.</p>
+          <p style="margin:4px 0 0;font-size:12px;color:#9BB3A7;">4단계(편집국장)까지 모든 임무를 마친 뒤 닉네임을 등록하면 명예의 전당에 올라갑니다.</p>
+        </div>
+      `;
+      return;
+    }
+
+    dom.hofBody.innerHTML = `
+      <div class="hof-list">
+        ${state.hallOfFame.map((entry, idx) => {
+          const rank = idx + 1;
+          const rankCls = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+          const mine = state.lastRegisteredId === entry.id;
+          return `
+            <div class="hof-row${mine ? ' mine' : ''}">
+              <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+                <div class="hof-rank ${rankCls} tabular-nums">${rank}위</div>
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:14px;font-weight:700;color:#FAF7F0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(entry.nickname)}</span>
+                    ${mine ? '<span style="font-size:11px;font-weight:600;color:#FCD34D;white-space:nowrap;">내 기록</span>' : ''}
+                  </div>
+                  <div style="margin-top:2px;font-size:12px;color:#9FB6AA;display:flex;flex-wrap:wrap;gap:6px;" class="tabular-nums">
+                    <span>최고 ${entry.bestScore.toLocaleString()}점</span>
+                    ${entry.maxCombo >= 2 ? `<span style="color:#4B7263;">·</span><span>최대 ${entry.maxCombo}콤보</span>` : ''}
+                    <span style="color:#4B7263;">·</span>
+                    <span>${formatDateLabel(entry.updatedAt)}</span>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;" class="tabular-nums">
+                <div style="font-size:15px;font-weight:700;color:#FCD34D;">미션 ${entry.completions}회 완료</div>
+                <div style="margin-top:2px;font-size:11px;color:#6EE7B7;">편집국장 완수</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    renderHud();
+    renderBoard();
+    renderInsight();
+    renderTray();
+    renderBoosters();
+    renderToasts();
+    renderGameModal();
+  }
+
+  // Gameplay handlers
+  function handleTileSelect(tile) {
+    if (state.gameState !== 'PLAYING' || state.isResolving || state.glossaryOpen || state.hallOfFameOpen) return;
+    if (isTileBlocked(tile, state.boardTiles)) {
+      soundFX.playBlocked();
+      return;
+    }
+    if (state.tray.length >= MAX_TRAY_SLOTS) return;
+
+    state.highlightedUids = new Set();
+    const nextBoard = state.boardTiles.filter((t) => t.uid !== tile.uid);
+    const newTrayTile = { uid: tile.uid, symbol: tile.symbol };
+    let insertIdx = -1;
+    for (let i = state.tray.length - 1; i >= 0; i--) {
+      if (state.tray[i].symbol === tile.symbol) { insertIdx = i; break; }
+    }
+    const nextTray = [...state.tray];
+    if (insertIdx >= 0) nextTray.splice(insertIdx + 1, 0, newTrayTile);
+    else nextTray.push(newTrayTile);
+
+    const matchingUids = nextTray.filter((t) => t.symbol === tile.symbol).map((t) => t.uid);
+    state.boardTiles = nextBoard;
+    state.inspectedTile = null;
+
+    if (matchingUids.length >= 3) {
+      const matchedThree = new Set(matchingUids.slice(0, 3));
+      state.tray = nextTray.map((t) => matchedThree.has(t.uid) ? { ...t, matching: true } : t);
+      state.isResolving = true;
+      state.history = state.history.filter((m) => !matchedThree.has(m.uid));
+
+      const now = Date.now();
+      const nextCombo = now - state.lastMatchTime <= 6000 ? state.combo + 1 : 1;
+      state.lastMatchTime = now;
+      const gained = 100 + (nextCombo - 1) * 50;
+      state.combo = nextCombo;
+      state.maxCombo = Math.max(state.maxCombo, nextCombo);
+      updateScore(gained);
+      recordDiscoveredSymbol(tile.symbol);
+
+      const meta = TILE_META_MAP[tile.symbol];
+      soundFX.playMatch(nextCombo);
+      addToast(`+${gained}점`, nextCombo >= 2 ? `${meta.matchMessage} (${nextCombo}연속!)` : meta.matchMessage, nextCombo >= 2 ? 'gold' : 'emerald');
+      renderAll();
+
+      schedule(() => {
+        state.tray = state.tray.filter((t) => !matchedThree.has(t.uid));
+        state.isResolving = false;
+        if (state.boardTiles.length === 0 && state.tray.length === 0) {
+          const unusedBonus = (state.undoLeft + state.autoMatchLeft + state.shuffleLeft) * 50;
+          handleStageWin(unusedBonus);
+        } else {
+          renderAll();
+        }
+      }, 230);
+    } else {
+      state.tray = nextTray;
+      state.history.push(tile);
+      if (nextTray.length >= MAX_TRAY_SLOTS) {
+        state.isResolving = true;
+        state.trayShake = true;
+        soundFX.playLose();
+        renderAll();
+        schedule(() => {
+          state.trayShake = false;
+          state.isResolving = false;
+          state.gameState = 'GAME_OVER';
+          renderAll();
+        }, 340);
+      } else {
+        soundFX.playSelect();
+        renderAll();
+      }
+    }
+  }
+
+  function handleUndo() {
+    if (state.gameState !== 'PLAYING' || state.isResolving || state.glossaryOpen || state.hallOfFameOpen) return;
+    if (state.undoLeft <= 0 || state.history.length === 0) return;
+    const lastTile = state.history[state.history.length - 1];
+    if (!state.tray.some((t) => t.uid === lastTile.uid)) return;
+    soundFX.playUndo();
+    state.undoLeft--;
+    state.history.pop();
+    state.tray = state.tray.filter((t) => t.uid !== lastTile.uid);
+    state.boardTiles = [...state.boardTiles, lastTile].sort((a, b) => a.layer - b.layer || a.y - b.y || a.x - b.x);
+    renderAll();
+  }
+
+  function handleShuffle() {
+    if (state.gameState !== 'PLAYING' || state.isResolving || state.glossaryOpen || state.hallOfFameOpen) return;
+    if (state.shuffleLeft <= 0 || state.boardTiles.length === 0) return;
+    soundFX.playShuffle();
+    state.shuffleLeft--;
+    const syms = shuffleArray(state.boardTiles.map((t) => t.symbol));
+    state.boardTiles = state.boardTiles.map((t, idx) => ({ ...t, symbol: syms[idx] }));
+    state.highlightedUids = new Set();
+    addToast('타일 섞기 완료', '새 배치를 확인하세요', 'amber');
+    renderAll();
+  }
+
+  function handleAutoMatch() {
+    if (state.gameState !== 'PLAYING' || state.isResolving || state.glossaryOpen || state.hallOfFameOpen) return;
+    if (state.autoMatchLeft <= 0) return;
+
+    const trayCounts = new Map();
+    for (const t of state.tray) trayCounts.set(t.symbol, (trayCounts.get(t.symbol) ?? 0) + 1);
+
+    const pickFromBoard = (sym, count) => {
+      return state.boardTiles
+        .filter((t) => t.symbol === sym)
+        .sort((a, b) => {
+          const ab = isTileBlocked(a, state.boardTiles) ? 1 : 0;
+          const bb = isTileBlocked(b, state.boardTiles) ? 1 : 0;
+          return ab !== bb ? ab - bb : b.layer - a.layer;
+        })
+        .slice(0, count);
+    };
+
+    let targetSym = null;
+    let need = 0;
+    for (const [sym, cnt] of trayCounts.entries()) {
+      if (cnt === 2 && pickFromBoard(sym, 1).length === 1) { targetSym = sym; need = 1; break; }
+    }
+    if (!targetSym) {
+      for (const [sym, cnt] of trayCounts.entries()) {
+        if (cnt === 1 && state.tray.length + 2 <= MAX_TRAY_SLOTS && pickFromBoard(sym, 2).length === 2) { targetSym = sym; need = 2; break; }
+      }
+    }
+    if (!targetSym) {
+      const boardCounts = new Map();
+      for (const t of state.boardTiles) boardCounts.set(t.symbol, (boardCounts.get(t.symbol) ?? 0) + 1);
+      for (const [sym, cnt] of boardCounts.entries()) {
+        if (cnt >= 3) { targetSym = sym; need = 3; break; }
+      }
+    }
+    if (!targetSym) return;
+
+    const pulled = pickFromBoard(targetSym, need);
+    if (pulled.length < need) return;
+
+    const pulledSet = new Set(pulled.map((t) => t.uid));
+    const nextBoard = state.boardTiles.filter((t) => !pulledSet.has(t.uid));
+    state.autoMatchLeft--;
+    state.isResolving = true;
+
+    const now = Date.now();
+    const nextCombo = now - state.lastMatchTime <= 6000 ? state.combo + 1 : 1;
+    state.lastMatchTime = now;
+    const gained = 100 + (nextCombo - 1) * 50;
+    state.combo = nextCombo;
+    state.maxCombo = Math.max(state.maxCombo, nextCombo);
+    updateScore(gained);
+    recordDiscoveredSymbol(targetSym);
+
+    const meta = TILE_META_MAP[targetSym];
+    soundFX.playMatch(nextCombo);
+    addToast(`+${gained}점`, meta.matchMessage, 'gold');
+
+    if (need === 3) {
+      state.highlightedUids = pulledSet;
+      renderAll();
+      schedule(() => {
+        state.highlightedUids = new Set();
+        state.boardTiles = nextBoard;
+        state.isResolving = false;
+        if (state.boardTiles.length === 0 && state.tray.length === 0) {
+          handleStageWin((state.undoLeft + state.autoMatchLeft + state.shuffleLeft) * 50);
+        } else {
+          renderAll();
+        }
+      }, 220);
+    } else {
+      state.boardTiles = nextBoard;
+      state.tray = [
+        ...state.tray.map((t) => t.symbol === targetSym ? { ...t, matching: true } : t),
+        ...pulled.map((t) => ({ uid: t.uid, symbol: t.symbol, matching: true })),
+      ];
+      state.history = state.history.filter((m) => m.symbol !== targetSym);
+      renderAll();
+      schedule(() => {
+        state.tray = state.tray.filter((t) => t.symbol !== targetSym);
+        state.isResolving = false;
+        if (state.boardTiles.length === 0 && state.tray.length === 0) {
+          handleStageWin((state.undoLeft + state.autoMatchLeft + state.shuffleLeft) * 50);
+        } else {
+          renderAll();
+        }
+      }, 240);
+    }
+  }
+
+  // Global bindings
+  dom.brandBtn.addEventListener('click', () => { state.gameState = 'TITLE_MENU'; renderGameModal(); });
+  dom.btnHof.addEventListener('click', openHallOfFame);
+  dom.btnGlossary.addEventListener('click', openGlossary);
+  dom.glossaryClose.addEventListener('click', closeGlossary);
+  dom.hofClose.addEventListener('click', closeHallOfFame);
+  dom.glossaryBackdrop.addEventListener('click', (e) => { if (e.target === dom.glossaryBackdrop) closeGlossary(); });
+  dom.hofBackdrop.addEventListener('click', (e) => { if (e.target === dom.hofBackdrop) closeHallOfFame(); });
+  dom.btnMute.addEventListener('click', () => { state.muted = !state.muted; soundFX.setMuted(state.muted); renderHud(); });
+  dom.btnRestart.addEventListener('click', () => loadStage(state.stage, false));
+  dom.btnPause.addEventListener('click', () => {
+    state.gameState = state.gameState === 'PAUSED' ? 'PLAYING' : 'PAUSED';
+    renderGameModal();
+  });
+  dom.btnUndo.addEventListener('click', handleUndo);
+  dom.btnAuto.addEventListener('click', handleAutoMatch);
+  dom.btnShuffle.addEventListener('click', handleShuffle);
+
+  window.addEventListener('resize', () => { renderBoard(); renderTray(); });
+  window.addEventListener('keydown', (e) => {
+    if (state.hallOfFameOpen) { if (e.key === 'Escape') closeHallOfFame(); return; }
+    if (state.glossaryOpen) { if (e.key === 'Escape') closeGlossary(); return; }
+    if (e.key === 'Escape' || e.key === ' ') {
+      if (state.gameState === 'PLAYING') { e.preventDefault(); state.gameState = 'PAUSED'; renderGameModal(); }
+      else if (state.gameState === 'PAUSED') { e.preventDefault(); state.gameState = 'PLAYING'; renderGameModal(); }
+    } else if ((e.key === 'z' || e.key === 'Z') && state.gameState === 'PLAYING') {
+      handleUndo();
+    } else if ((e.key === 'r' || e.key === 'R') && state.gameState === 'PLAYING') {
+      handleShuffle();
+    }
+  });
+
+  setInterval(() => {
+    if (state.gameState === 'PLAYING' && !state.glossaryOpen && !state.hallOfFameOpen) {
+      state.elapsedSeconds++;
+    }
+  }, 1000);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1666,12 +1666,18 @@
       subtitle = '최고 난도 · 중앙이 뚫린 6층 · 90타일';
     }
 
-    const positions = layers.flat().filter(({ x, y }) =>
-      x + 1 <= opening.x || x >= opening.x + opening.width ||
-      y + 1 <= opening.y || y >= opening.y + opening.height
-    );
+    const stagger = 0.5;
+    const positions = layers.flat()
+      .filter(({ x, y }) =>
+        x + 1 <= opening.x || x >= opening.x + opening.width ||
+        y + 1 <= opening.y || y >= opening.y + opening.height
+      )
+      .map((pos) => ({
+        ...pos,
+        x: pos.x + (Math.floor(pos.y + pos.layer) % 2) * stagger,
+      }));
     return { stage: safeStage, name, subtitle, totalTiles: positions.length,
-      cols, rows, maxLayer: layers.length - 1, positions };
+      cols: cols + stagger, rows, maxLayer: layers.length - 1, positions };
   }
 
   function shuffleArray(items) {

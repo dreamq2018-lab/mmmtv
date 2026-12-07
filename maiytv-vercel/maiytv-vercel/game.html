@@ -413,6 +413,7 @@
     .tray-grid { gap: 8px; }
   }
   .tray-slot {
+    container-type: inline-size;
     position: relative;
     aspect-ratio: 1;
     display: flex;
@@ -537,8 +538,8 @@
   body.embed-mode .title-sub { font-size: 12.5px; }
 
   @media (min-width: 460px) {
-    body.embed-mode .insight-strip,
-    body.embed-mode .tray-wrap { max-width: none; }
+    body.embed-mode .insight-strip { max-width: 760px; }
+    body.embed-mode .tray-wrap { max-width: clamp(490px, 92dvh, 780px); }
     body.embed-mode .tray-status { font-size: 12px; }
   }
 
@@ -2230,7 +2231,6 @@
     }
     dom.trayRack.className = `tray-rack${state.trayShake ? ' shake' : ''}${isDanger ? ' danger' : ''}`;
 
-    const isSm = window.innerWidth >= 640 && !IS_EMBED;
     const frag = document.createDocumentFragment();
     for (let i = 0; i < MAX_TRAY_SLOTS; i++) {
       const item = state.tray[i] || null;
@@ -2239,10 +2239,9 @@
       if (item) {
         const meta = TILE_META_MAP[item.symbol];
         const hasTwo = Boolean(meta.shortLines);
-        const isLongSingle = !hasTwo && meta.label.length >= 4;
-        const fontPx = hasTwo ? (isSm ? 8.5 : 7) : isLongSingle ? (isSm ? 9.5 : 7.5) : (isSm ? 10.5 : 8.5);
-        const labelSize = IS_EMBED && window.innerWidth >= 460 ? (hasTwo ? 10 : 12) : fontPx;
-        const iconPct = hasTwo ? '45%' : '52%';
+        const longestLine = hasTwo ? Math.max(...meta.shortLines.map((line) => line.length)) : meta.label.length;
+        const labelSize = longestLine >= 5 ? 'clamp(6px, 17cqi, 18px)' : 'clamp(7px, 21cqi, 20px)';
+        const iconPct = hasTwo ? '32%' : '38%';
         const labelHtml = meta.shortLines
           ? `<span>${escapeHtml(meta.shortLines[0])}</span><span>${escapeHtml(meta.shortLines[1])}</span>`
           : escapeHtml(meta.label);
@@ -2259,7 +2258,7 @@
             <div class="tray-tile-inner" style="${innerStyle}">
               ${!item.matching ? '<span class="tile-facet" aria-hidden="true"></span>' : ''}
               <span class="tile-icon" style="width:${iconPct};height:${iconPct};">${TILE_SVG[item.symbol]}</span>
-              <span class="tray-tile-label" style="font-size:${labelSize}px;color:${meta.labelColor};">${labelHtml}</span>
+              <span class="tray-tile-label" style="font-size:${labelSize};color:${meta.labelColor};">${labelHtml}</span>
             </div>
           </div>
         `;

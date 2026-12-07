@@ -447,6 +447,25 @@
     text-decoration: none;
     white-space: nowrap;
   }
+  .player-game-full {
+    border: 0;
+    padding: 4px 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  body.game-expanded { overflow: hidden; }
+  #viewer #viewer-game-panel.game-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border: 0;
+    border-radius: 0;
+  }
+  #viewer #viewer-game-panel.game-expanded .player-game-frame {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
   .player-game-full:hover { text-decoration: underline; }
   .player { display: grid; place-items: center; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; }
   #player iframe { display: block; border: 0; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: 76vh; }
@@ -552,7 +571,7 @@
         <aside class="player-game-col" id="viewer-game-panel" aria-label="영상과 함께하는 톡톡! 마을미디어 게임">
           <div class="player-game-head">
             <span>💎 톡톡! 마을미디어 (마미블록)</span>
-            <a class="player-game-full" href="/game.html">크게 보기 ↗</a>
+            <button class="player-game-full" id="toggle-game-size" type="button" aria-pressed="false">크게 보기 ↗</button>
           </div>
           <iframe id="viewer-game-frame" class="player-game-frame" src="about:blank" title="톡톡! 마을미디어 (마미블록) 게임" loading="lazy"></iframe>
         </aside>
@@ -784,6 +803,19 @@
   const fullscreen = document.querySelector('#fullscreen');
   const toggleSideGame = document.querySelector('#toggle-side-game');
   const viewerGameFrame = document.querySelector('#viewer-game-frame');
+  const viewerGamePanel = document.querySelector('#viewer-game-panel');
+  const toggleGameSize = document.querySelector('#toggle-game-size');
+
+  function setGameExpanded(expanded) {
+    viewerGamePanel.classList.toggle('game-expanded', expanded);
+    document.body.classList.toggle('game-expanded', expanded);
+    toggleGameSize.setAttribute('aria-pressed', String(expanded));
+    toggleGameSize.textContent = expanded ? '원래 크기로' : '크게 보기 ↗';
+  }
+
+  toggleGameSize.addEventListener('click', () => {
+    setGameExpanded(!viewerGamePanel.classList.contains('game-expanded'));
+  });
   const viewerChannels = document.querySelector('#viewer-channels');
   let sideGameVisible = true;
 
@@ -958,6 +990,11 @@
   });
   document.addEventListener('fullscreenchange', updateFullscreenButton);
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && viewerGamePanel.classList.contains('game-expanded')) {
+      setGameExpanded(false);
+      toggleGameSize.focus({ preventScroll: true });
+      return;
+    }
     if (event.key === 'Escape' && viewer.classList.contains('viewport-player')) {
       setViewportPlayer(false);
       fullscreen.focus();
@@ -965,6 +1002,7 @@
   });
 
   document.querySelector('#close-player').addEventListener('click', () => {
+    setGameExpanded(false);
     viewer.hidden = true;
     setViewerChannels(false);
     setViewportPlayer(false);

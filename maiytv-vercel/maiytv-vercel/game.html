@@ -1617,20 +1617,61 @@
     const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
     const mediaNames = ['인턴기자', '동네통신원', '마을PD', '편집국장'];
     const name = mediaNames[safeStage - 1];
+    let cols = 7;
+    let rows = 5;
+    let layers;
+    let opening;
+    let subtitle;
+
     if (safeStage === 1) {
-      const positions = [...gridRect(0, 6, 0, 5, 0), ...gridRect(1, 4, 1, 3, 1), { x: 2.5, y: 1, layer: 2 }, { x: 2, y: 2, layer: 2 }, { x: 3, y: 2, layer: 2 }];
-      return { stage: 1, name, subtitle: '쉬운 입문 · 15종 전체 랜덤 · 45타일', totalTiles: positions.length, cols: 6, rows: 5, maxLayer: 2, positions };
+      cols = 6;
+      opening = { x: 2, y: 2, width: 2, height: 1 };
+      layers = [
+        gridRect(0, 6, 0, 5, 0),
+        gridRect(1, 4, 1, 3, 1),
+        [...gridRect(1, 4, 1, 1, 2), ...gridRect(1, 3, 3, 1, 2)],
+      ];
+      subtitle = '입문 · 가운데가 빈 3층 · 45타일';
+    } else if (safeStage === 2) {
+      opening = { x: 2, y: 2, width: 3, height: 1 };
+      layers = [
+        gridRect(0, 7, 0, 5, 0),
+        gridRect(1, 5, 1, 3, 1),
+        [...gridRect(1, 5, 1, 1, 2), ...gridRect(1, 5, 3, 1, 2),
+          ...gridRect(1, 5, 2, 1, 2)],
+        [...gridRect(1.5, 2, 1, 1, 3), ...gridRect(3.5, 2, 3, 1, 3)],
+      ];
+      subtitle = '도전 · 양쪽에 쌓인 4층 · 60타일';
+    } else if (safeStage === 3) {
+      opening = { x: 2, y: 2, width: 3, height: 1 };
+      layers = [
+        gridRect(0, 7, 0, 5, 0),
+        gridRect(0, 7, 1, 3, 1),
+        gridRect(0.5, 6, 1, 3, 2),
+        [...gridRect(0.5, 4, 1, 1, 3), ...gridRect(2.5, 4, 3, 1, 3)],
+        [...gridRect(1, 2, 1, 1, 4), ...gridRect(3, 1, 3, 1, 4)],
+      ];
+      subtitle = '숙련 · 엇갈려 쌓인 5층 · 75타일';
+    } else {
+      rows = 6;
+      opening = { x: 2, y: 2, width: 3, height: 2 };
+      layers = [
+        [...gridRect(0, 7, 1, 4, 0), ...gridRect(1, 5, 0, 1, 0), ...gridRect(1, 5, 5, 1, 0)],
+        gridRect(0, 7, 1, 4, 1),
+        gridRect(0.5, 6, 1, 4, 2),
+        [...gridRect(0.5, 5, 1, 1, 3), ...gridRect(1.5, 5, 4, 1, 3)],
+        [...gridRect(1, 3, 1, 1, 4), ...gridRect(3, 3, 4, 1, 4)],
+        [...gridRect(1.5, 2, 1, 1, 5), ...gridRect(3.5, 2, 4, 1, 5)],
+      ];
+      subtitle = '최고 난도 · 중앙이 뚫린 6층 · 90타일';
     }
-    if (safeStage === 2) {
-      const positions = [...gridRect(0, 7, 0, 5, 0), ...gridRect(1, 5, 1, 3, 1), ...gridRect(1.5, 4, 1.5, 2, 2), { x: 2.5, y: 2, layer: 3 }, { x: 3.5, y: 2, layer: 3 }];
-      return { stage: 2, name, subtitle: '도전 · 15종 전체 랜덤 · 60타일', totalTiles: positions.length, cols: 7, rows: 5, maxLayer: 3, positions };
-    }
-    if (safeStage === 3) {
-      const positions = [...gridRect(0, 7, 0, 5, 0), ...gridRect(0.5, 6, 0.5, 4, 1), ...gridRect(1.5, 4, 1, 3, 2), ...gridRect(2.5, 2, 1.5, 2, 3)];
-      return { stage: 3, name, subtitle: '숙련 · 15종 전체 랜덤 · 75타일', totalTiles: positions.length, cols: 7, rows: 5, maxLayer: 3, positions };
-    }
-    const positions = [...gridRect(0, 7, 0, 6, 0), ...gridRect(0.5, 6, 1, 4, 1), ...gridRect(1, 5, 1.5, 3, 2), ...gridRect(2, 3, 2, 2, 3), { x: 2, y: 2.5, layer: 4 }, { x: 3, y: 2.5, layer: 4 }, { x: 3.5, y: 2.5, layer: 5 }];
-    return { stage: 4, name, subtitle: '최고 난도 · 6층 · 90타일', totalTiles: positions.length, cols: 7, rows: 6, maxLayer: 5, positions };
+
+    const positions = layers.flat().filter(({ x, y }) =>
+      x + 1 <= opening.x || x >= opening.x + opening.width ||
+      y + 1 <= opening.y || y >= opening.y + opening.height
+    );
+    return { stage: safeStage, name, subtitle, totalTiles: positions.length,
+      cols, rows, maxLayer: layers.length - 1, positions };
   }
 
   function shuffleArray(items) {

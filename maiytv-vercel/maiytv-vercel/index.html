@@ -564,7 +564,7 @@
         <div class="player-video-col">
           <p id="local-playback-note" hidden>다운로드한 파일이나 미리보기에서 재생이 제한될 수 있습니다. 이 경우 ‘유튜브에서 보기’를 누르세요.</p>
           <div class="player" id="player"></div>
-          <p class="playback-hint">플레이어의 ▶ 버튼을 눌러 재생하세요.</p>
+          <p class="playback-hint" id="playback-hint" aria-live="polite">플레이어의 ▶ 버튼을 눌러 재생하세요.</p>
           <div class="actions">
             <a class="action" id="channel" target="_blank" rel="noopener noreferrer" hidden>채널 방문</a>
           </div>
@@ -863,7 +863,17 @@
       (station.startSeconds ? '&t=' + station.startSeconds + 's' : '');
   }
 
+  const playbackHint = document.querySelector('#playback-hint');
+  const defaultPlaybackHint = playbackHint.textContent;
+  const previousByChannel = new Map();
+  const configuredVideos = new Map(stations.filter(station => station.videoId).map(station => [
+    station.channelUrl,
+    { videoId: station.videoId, title: station.title, startSeconds: station.startSeconds },
+  ]));
+  let latestVideosRequest = Promise.resolve();
   let activeStation = null;
+  let requestedVideo = null;
+  let triedVideos = new Set();
   let youtubePlayer = null;
   let youtubeApiPromise;
 
@@ -886,7 +896,6 @@
   }
 
   function updateVideoInfo(station) {
-    activeStation = station;
     document.querySelector('#video-title').textContent = station.name + ' · ' + station.title;
     youtube.href = youtubeWatchUrl(station);
     channel.hidden = !station.channelUrl;
@@ -903,14 +912,51 @@
     return null;
   }
 
+  function setActiveStation(station) {
+    activeStation = station;
+    requestedVideo = { ...station };
+    triedVideos = new Set([requestedVideo.videoId]);
+    playbackHint.textContent = defaultPlaybackHint;
+    updateVideoInfo(requestedVideo);
+  }
+
+  async function tryEarlierVideo(event, iframe) {
+    if (![100, 101, 150].includes(event.data) || event.target !== youtubePlayer || viewer.hidden) return;
+    const request = requestedVideo;
+    const attempts = triedVideos;
+    const failedId = iframe.dataset.requestedVideo;
+    playbackHint.textContent = '같은 채널의 이전 방송을 확인하고 있습니다…';
+    await latestVideosRequest;
+    if (viewer.hidden || !player.contains(iframe) || event.target !== youtubePlayer ||
+        triedVideos !== attempts || !requestedVideo) return;
+    if (iframe.dataset.requestedVideo !== failedId) return;
+
+    const previous = previousByChannel.get(request.channelUrl) || [];
+    const original = configuredVideos.get(request.channelUrl);
+    const next = [...previous, original].find(video => video && !attempts.has(video.videoId));
+    if (!next) {
+      youtube.href = youtubeWatchUrl(request);
+      playbackHint.textContent = '사이트에서 재생할 수 있는 이전 방송을 찾지 못했습니다. 위의 ‘유튜브에서 보기’를 눌러주세요.';
+      return;
+    }
+
+    attempts.add(next.videoId);
+    iframe.dataset.requestedVideo = next.videoId;
+    updateVideoInfo({ ...request, ...next, startSeconds: next.startSeconds || 0 });
+    iframe.title = next.title;
+    playbackHint.textContent = '재생이 제한된 영상 대신 같은 채널의 이전 방송을 엽니다. 재생이 멈춰 있으면 ▶를 누르세요.';
+    event.target.loadVideoById({ videoId: next.videoId, startSeconds: next.startSeconds || 0 });
+  }
+
   function openVideo(station, button) {
     selectedButton = button;
     youtubePlayer?.destroy();
     youtubePlayer = null;
-    updateVideoInfo(station);
+    setActiveStation(station);
 
     const iframe = document.createElement('iframe');
     iframe.title = station.title;
+    iframe.dataset.requestedVideo = station.videoId;
     iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -924,12 +970,14 @@
       if (viewer.hidden || !player.contains(iframe)) return;
       youtubePlayer = new YT.Player(iframe, {
         events: {
+          onError(event) { void tryEarlierVideo(event, iframe); },
           onStateChange(event) {
             if (event.target !== youtubePlayer || viewer.hidden || event.data !== YT.PlayerState.ENDED) return;
             const next = nextVideoStation(activeStation);
             if (!next) return;
-            updateVideoInfo(next);
+            setActiveStation(next);
             iframe.title = next.title;
+            iframe.dataset.requestedVideo = next.videoId;
             event.target.loadVideoById({ videoId: next.videoId, startSeconds: next.startSeconds || 0 });
           },
         },
@@ -1159,9 +1207,13 @@
       const updates = await response.json();
       let changed = false;
       for (const station of stations) {
-        if (!station || station.autoLatest === false) continue;
+        if (!station) continue;
         const latest = updates[station.channelUrl];
         if (!latest || !/^[\w-]{11}$/.test(latest.videoId)) continue;
+        previousByChannel.set(station.channelUrl, Array.isArray(latest.previous)
+          ? latest.previous.filter(video => video && /^[\w-]{11}$/.test(video.videoId) && typeof video.title === 'string')
+          : []);
+        if (station.autoLatest === false) continue;
         if (latest.videoId === station.videoId && latest.title === station.title) continue;
         if (latest.videoId !== station.videoId) {
           station.videoId = latest.videoId;
@@ -1181,8 +1233,9 @@
   }
 
   if (location.protocol === 'https:' || location.protocol === 'http:') {
-    refreshVideos();
-    setInterval(refreshVideos, 60 * 60 * 1000);
+    const update = () => { latestVideosRequest = refreshVideos(); };
+    update();
+    setInterval(update, 60 * 60 * 1000);
   }
 </script>
 </body>

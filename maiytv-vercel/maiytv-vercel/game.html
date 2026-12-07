@@ -1605,13 +1605,7 @@
     return result;
   }
 
-  function getStageBoosters(stage) {
-    const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
-    if (safeStage === 1) return { undo: 5, autoMatch: 3, shuffle: 3 };
-    if (safeStage === 2) return { undo: 4, autoMatch: 2, shuffle: 2 };
-    if (safeStage === 3) return { undo: 2, autoMatch: 1, shuffle: 2 };
-    return { undo: 1, autoMatch: 1, shuffle: 1 };
-  }
+  const STAGE_BOOSTERS = { undo: 3, autoMatch: 3, shuffle: 3 };
 
   function getStageDefinition(stage) {
     const safeStage = Math.min(Math.max(1, stage), MAX_STAGE);
@@ -1810,9 +1804,9 @@
     combo: 0,
     maxCombo: 0,
     elapsedSeconds: 0,
-    undoLeft: 5,
-    autoMatchLeft: 3,
-    shuffleLeft: 3,
+    undoLeft: STAGE_BOOSTERS.undo,
+    autoMatchLeft: STAGE_BOOSTERS.autoMatch,
+    shuffleLeft: STAGE_BOOSTERS.shuffle,
     muted: false,
     toasts: [],
     trayShake: false,
@@ -1962,7 +1956,7 @@
 
   function loadStage(targetStage, resetScore) {
     const safeTarget = Math.min(Math.max(1, targetStage), MAX_STAGE);
-    const boosters = getStageBoosters(safeTarget);
+    const boosters = STAGE_BOOSTERS;
     clearAllTimers();
     state.isResolving = false;
     state.stage = safeTarget;

@@ -324,6 +324,17 @@
     background: #070d12df;
     text-align: right;
   }
+  .monitor-live {
+    position: absolute;
+    inset: 7px auto auto 7px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #b82634;
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 800;
+    pointer-events: none;
+  }
   .monitor-channel-number {
     position: absolute;
     inset: auto 7px 7px auto;
@@ -886,6 +897,7 @@
     { videoId: station.videoId, title: station.title, startSeconds: station.startSeconds },
   ]));
   function applyStationVideo(station, video) {
+    station.live = video.live === true;
     station.videoId = video.videoId;
     station.title = video.title;
     station.startSeconds = video.startSeconds || 0;
@@ -1083,7 +1095,14 @@
       const number = document.createElement('span');
       number.className = 'monitor-channel-number';
       number.textContent = 'CH' + (start + slot + 1);
-      button.querySelector('.screen').append(number);
+      const screen = button.querySelector('.screen');
+      screen.append(number);
+      if (station.live) {
+        const badge = document.createElement('span');
+        badge.className = 'monitor-live';
+        badge.textContent = 'LIVE';
+        screen.append(badge);
+      }
       button.querySelector('.team').textContent = station.name;
       if (station.videoId && station.channelUrl) {
         const monitor = document.createElement('article');
@@ -1262,13 +1281,14 @@
           : [];
         previousByChannel.set(station.channelUrl, previous);
         if (station.autoLatest === false || latest.videoId === replacedVideoIds.get(station)) continue;
-        if (latest.videoId === station.videoId && latest.title === station.title) continue;
+        if (latest.videoId === station.videoId && latest.title === station.title && (latest.live === true) === Boolean(station.live)) continue;
         if (latest.videoId !== station.videoId) {
           station.videoId = latest.videoId;
           station.startSeconds = 0;
           station.thumbnail = 'https://img.youtube.com/vi/' + latest.videoId + '/hqdefault.jpg';
         }
         station.title = latest.title;
+        station.live = latest.live === true;
         changed = true;
       }
       if (changed) {
@@ -1283,7 +1303,7 @@
   if (location.protocol === 'https:' || location.protocol === 'http:') {
     const update = () => { latestVideosRequest = refreshVideos(); };
     update();
-    setInterval(update, 60 * 60 * 1000);
+    setInterval(update, 5 * 60 * 1000);
   }
 </script>
 </body>

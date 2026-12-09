@@ -62,13 +62,20 @@ async function fetchChannelTab(channel, tabName) {
   const url = new URL(channel.url);
   const parts = url.pathname.split('/').filter(Boolean);
   url.pathname = '/' + parts.slice(0, parts[0]?.startsWith('@') ? 1 : 2).join('/') + '/' + tabName;
-  url.search = '?hl=en&gl=US';
   url.hash = '';
-  const response = await fetch(url, {
-    headers: { 'Accept-Language': 'en-US,en;q=0.9' },
-    signal: AbortSignal.timeout(8000),
-  });
-  return response.ok ? videosFromTab(await response.text(), tabName) : [];
+  for (const locale of ['?hl=en&gl=US', '']) {
+    url.search = locale;
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(6000),
+      });
+      const videos = response.ok ? videosFromTab(await response.text(), tabName) : [];
+      if (videos.length || !locale) return videos;
+    } catch {
+      if (!locale) return [];
+    }
+  }
+  return [];
 }
 
 async function fetchLatest(channel) {

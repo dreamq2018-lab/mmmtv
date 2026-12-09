@@ -37,7 +37,7 @@ function videosFromTab(html, tabName) {
 
     const timeText = [
       ...(metadata?.metadata?.contentMetadataViewModel?.metadataRows ?? [])
-        .flatMap(row => (row.metadataParts ?? []).map(part => part.text?.content ?? '').filter(Boolean)),
+        .flatMap(row => (row.metadataParts ?? []).map(part => part.accessibilityLabel || part.text?.content || '').filter(Boolean)),
       renderer?.publishedTimeText?.simpleText,
       renderer?.publishedTimeText?.runs?.map(run => run.text).join(''),
     ].filter(Boolean).join(' ');
